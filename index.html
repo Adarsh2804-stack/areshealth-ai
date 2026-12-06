@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Areshealth.ai</title>
+<meta name="description" content="Areshealth.ai: an agentic AI workforce that keeps every patient moving from admission to discharge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F5F2; --surface:#FFFFFF; --surface-2:#FAFAF8; --sunk:#F2F2EE;
+  --ink:#15171C; --ink-2:#3F434B; --muted:#6F737B; --faint:#A5A8AE;
+  --line:#E7E6E1; --line-2:#EFEEEA; --hover:#F3F3EF;
+  --brand:#E2483D; --brand-2:#B8322A; --accent:#2D5BFF; --accent-soft:#EEF2FF;
+  --ok:#14804A; --ok-soft:#EAF5EE; --warn:#9A5B00; --warn-soft:#FBF2E1; --risk:#C23A2F; --risk-soft:#FCEDEB;
+  --r-sm:8px; --r:12px; --r-lg:16px;
+  --sh-1:0 1px 0 rgba(21,23,28,.02),0 1px 2px rgba(21,23,28,.04);
+  --sh-2:0 1px 2px rgba(21,23,28,.04),0 12px 32px -14px rgba(21,23,28,.16);
+  --sh-3:0 24px 64px -20px rgba(21,23,28,.28);
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.003em}
+::selection{background:#FFD9D5}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.muted{color:var(--muted)} .small{font-size:13px} .xs{font-size:12px}
+.row{display:flex;align-items:center;gap:10px} .spacer{flex:1}
+.hidden{display:none!important}
+
+/* ---------- Shell ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px 12px 14px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 6px;font-weight:600;font-size:15px;letter-spacing:-.02em}
+.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(150deg,#F0645A,var(--brand-2));display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 6px -2px rgba(194,58,47,.6)}
+.ws{margin:10px 0 14px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--sh-1);display:flex;align-items:center;gap:9px}
+.ws b{display:block;font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws span{font-size:11.5px;color:var(--muted)}
+.ws .live{width:7px;height:7px;border-radius:50%;background:#22A45D;box-shadow:0 0 0 3px #22A45D22;flex:none;margin-left:auto}
+.nav a{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:9px;color:var(--ink-2);margin-bottom:1px;font-size:13.5px;transition:background .15s,color .15s}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a.on{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:var(--sh-1),0 0 0 1px var(--line)}
+.nav svg{width:16px;height:16px;color:var(--faint);transition:color .15s}
+.nav a:hover svg{color:var(--muted)}
+.nav a.on svg{color:var(--brand)}
+.nav .lbl{font-size:11px;font-weight:500;color:var(--faint);padding:18px 10px 6px;letter-spacing:.02em}
+.nav .ct{margin-left:auto;font:500 11px var(--mono);color:var(--muted);background:var(--sunk);padding:1px 7px;border-radius:20px}
+.nav a.on .ct{background:var(--brand);color:#fff}
+.me{margin-top:auto;position:relative}
+.me-btn{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:10px;text-align:left;transition:background .15s}
+.me-btn:hover{background:var(--hover)}
+.me-menu{position:absolute;bottom:56px;left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-3);padding:5px;animation:pop .14s var(--ease)}
+.me-menu button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:7px;font-size:13px}
+.me-menu button:hover{background:var(--hover)}
+.main{min-width:0;margin:10px 10px 10px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);min-height:calc(100vh - 20px)}
+.mtop{display:none;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.page{max-width:1100px;margin:0 auto;padding:44px 48px 96px;animation:enter .32s var(--ease)}
+.page.wide{max-width:1240px}
+@keyframes enter{from{transform:translateY(6px)}to{transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:32px;flex-wrap:wrap}
+.ph h1{font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.15;margin:0}
+.ph p{margin:6px 0 0;color:var(--muted);max-width:620px;font-size:14.5px}
+h2{font-size:12.5px;font-weight:500;color:var(--muted);margin:0 0 12px;letter-spacing:.01em}
+section{margin-bottom:40px}
+
+/* ---------- Primitives ---------- */
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;flex:none;background:var(--sunk);color:var(--ink-2);box-shadow:inset 0 0 0 1px rgba(21,23,28,.06)}
+.av.sm{width:22px;height:22px;font-size:10px}
+.av.lg{width:56px;height:56px;font-size:20px;border-radius:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:13px;white-space:nowrap;box-shadow:var(--sh-1);transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--surface-2);border-color:#DAD9D3}
+.btn:active{transform:translateY(1px)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px -3px rgba(21,23,28,.5)}
+.btn.dark:hover{background:#2A2D34}
+.btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.btn.link{border:0;background:none;color:var(--muted);padding:0 6px;box-shadow:none;height:30px}
+.btn.link:hover{color:var(--ink);background:none}
+.btn svg{width:15px;height:15px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1)}
+.list > *{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line-2);transition:background .12s}
+.list > *:last-child{border-bottom:0}
+a.li:hover,.li.click:hover{background:var(--surface-2);cursor:pointer}
+.list > *:first-child{border-radius:var(--r) var(--r) 0 0}.list > *:last-child{border-radius:0 0 var(--r) var(--r)}.list > *:only-child{border-radius:var(--r)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none;display:inline-block}
+.dot.ok{background:#22A45D;box-shadow:0 0 0 3px #22A45D1f} .dot.warn{background:#E39A1B;box-shadow:0 0 0 3px #E39A1B1f} .dot.risk{background:var(--risk);box-shadow:0 0 0 3px #C23A2F1f}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--sunk);color:var(--ink-2);white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(21,23,28,.05)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.warn{background:var(--warn-soft);color:var(--warn)} .badge.risk{background:var(--risk-soft);color:var(--risk)} .badge.acc{background:var(--accent-soft);color:var(--accent)}
+.bar{height:5px;background:var(--sunk);border-radius:5px;overflow:hidden;width:84px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:5px}
+.bar i.ok{background:#22A45D}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--muted);padding:11px 18px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+th:first-child{border-top-left-radius:var(--r)} th:last-child{border-top-right-radius:var(--r)}
+td{padding:14px 18px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer} tbody tr.click td{transition:background .12s} tbody tr.click:hover td{background:var(--surface-2)}
+.scroll{overflow-x:auto}
+.field{display:grid;gap:7px;margin-bottom:16px}
+.field label{font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.inp,select.inp{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surface);width:100%;outline:none;box-shadow:var(--sh-1);transition:border-color .15s,box-shadow .15s}
+.inp:focus{border-color:#A9BBFF;box-shadow:0 0 0 4px var(--accent-soft)}
+select.mini{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface);font-size:12.5px;box-shadow:var(--sh-1);cursor:pointer}
+.tg{position:relative;width:36px;height:21px;flex:none}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg span{position:absolute;inset:0;background:#DEDDD8;border-radius:20px;transition:.2s var(--ease);cursor:pointer}
+.tg span::after{content:"";position:absolute;width:17px;height:17px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg input:checked + span{background:var(--ink)}
+.tg input:checked + span::after{transform:translateX(15px)}
+.tg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.tg input:disabled + span{opacity:.4;cursor:not-allowed}
+.cb{width:17px;height:17px;accent-color:var(--ink);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats > div{padding:18px 20px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--sh-1);position:relative;overflow:hidden}
+.stats b{display:block;font:500 30px/1.15 var(--mono);letter-spacing:-.04em;margin:10px 0 6px;color:var(--ink)}
+.stats span{font-size:12.5px;color:var(--muted)}
+.stats em{font-style:normal;font-size:12px;color:var(--ok);font-weight:500}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stages a{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--sh-1);transition:border-color .15s,transform .15s,box-shadow .15s;position:relative}
+.stages a::after{content:"→";position:absolute;right:14px;top:14px;color:var(--faint);transition:transform .15s,color .15s}
+.stages a:hover{border-color:#D8D7D1;transform:translateY(-2px);box-shadow:var(--sh-2)}
+.stages a:hover::after{transform:translateX(2px);color:var(--ink)}
+.stages b{display:block;font:500 26px var(--mono);letter-spacing:-.04em;margin-top:10px}
+.journey{display:flex;gap:6px}
+.journey div{flex:1}
+.journey i{display:block;height:5px;border-radius:5px;background:var(--sunk);margin-bottom:10px}
+.journey .done i{background:var(--ink)} .journey .cur i{background:var(--brand);box-shadow:0 0 0 3px #E2483D22}
+.journey span{font-size:12px;color:var(--muted)} .journey .cur span{color:var(--ink);font-weight:500}
+.journey a:hover span{color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:20px;background:var(--surface);white-space:nowrap;box-shadow:var(--sh-1);transition:border-color .15s}
+a.chip:hover{border-color:#D3D2CC}
+.chip .av{width:20px;height:20px;font-size:9.5px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tm{padding:20px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
+.tm:hover{border-color:#D8D7D1;transform:translateY(-2px);box-shadow:var(--sh-2)}
+.tm h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.02em}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start}
+.note{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:11px 14px}
+ul.plain{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--sh-1)}
+ul.plain li{padding:12px 16px;display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line-2)}
+ul.plain li:last-child{border-bottom:0}
+ul.plain li::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--brand);margin-top:8px;flex:none}
+
+/* ---------- Hero / brief ---------- */
+.eyebrow{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.brief{display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:var(--r-lg);background:linear-gradient(180deg,#FFFFFF, #FBFAF7);border:1px solid var(--line);box-shadow:var(--sh-2);margin-bottom:28px}
+.brief .stack{display:flex}
+.brief .stack .av{margin-left:-8px;box-shadow:0 0 0 2px #fff}
+.brief .stack .av:first-child{margin-left:0}
+.brief p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.brief p b{color:var(--ink);font-weight:600}
+
+/* ---------- Chat ---------- */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 120px);max-width:760px;margin:0 auto}
+.chat.embedded{height:640px;max-width:none}
+.msgs{flex:1;overflow-y:auto;padding:12px 4px 24px;display:flex;flex-direction:column;gap:26px;scrollbar-width:thin}
+.msg-u{align-self:flex-end;background:var(--ink);color:#fff;padding:10px 15px;border-radius:18px 18px 6px 18px;max-width:78%;box-shadow:0 4px 14px -6px rgba(21,23,28,.4);animation:pop .2s var(--ease)}
+.msg-a{display:flex;flex-direction:column;gap:14px;max-width:100%;animation:enter .3s var(--ease)}
+.routed{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.part{display:flex;gap:12px;padding:14px 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface-2)}
+.part .av{margin-top:1px}
+.part .who{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.part .who span{font-weight:400;color:var(--muted)}
+.part .txt{color:var(--ink-2);margin-top:3px;font-size:14px}
+.part .txt ul{margin:8px 0 0;padding-left:18px}
+.part .txt li{margin:4px 0}
+.part .txt li::marker{color:var(--faint)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.typing{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:4px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-3px);opacity:1}}
+.composer{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:12px 12px 10px 16px;box-shadow:var(--sh-2);transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:#CFCEC8;box-shadow:var(--sh-2),0 0 0 4px var(--sunk)}
+.composer textarea{width:100%;border:0;outline:0;resize:none;background:none;min-height:24px;max-height:160px;font-size:14.5px}
+.composer textarea::placeholder{color:var(--faint)}
+.composer .row{margin-top:6px}
+.mentions{display:flex;gap:2px;flex-wrap:wrap}
+.mentions button{font-size:11.5px;color:var(--faint);padding:2px 7px;border-radius:6px;transition:.12s}
+.mentions button:hover{background:var(--hover);color:var(--ink)}
+.send{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;transition:background .15s,transform .1s}
+.send:active{transform:scale(.95)}
+.send:disabled{background:var(--sunk);color:var(--faint)}
+.send svg{width:16px;height:16px}
+.empty-chat{margin:auto 0;text-align:center;padding:40px 0 20px}
+.empty-chat h2{font-size:26px;font-weight:600;letter-spacing:-.035em;color:var(--ink);margin-bottom:8px}
+.sugs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;text-align:left}
+.sug{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 15px;font-size:13.5px;color:var(--ink-2);box-shadow:var(--sh-1);transition:border-color .15s,transform .15s,box-shadow .15s}
+.sug:hover{border-color:#D3D2CC;color:var(--ink);transform:translateY(-1px);box-shadow:var(--sh-2)}
+.agentbar{display:flex;justify-content:center;margin-top:22px}
+.agentbar .av{margin-left:-6px;box-shadow:0 0 0 2px #fff}
+.agentbar span:first-child .av{margin-left:0}
+
+/* ---------- Login ---------- */
+.login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.login-art{background:#121418;color:#E9E9E6;padding:48px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.login-art::before{content:"";position:absolute;width:620px;height:620px;right:-220px;top:-200px;background:radial-gradient(closest-side,rgba(226,72,61,.32),transparent);pointer-events:none}
+.login-art::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent 75%);pointer-events:none}
+.login-art > *{position:relative;z-index:1}
+.login-art h1{font-size:42px;line-height:1.08;letter-spacing:-.045em;font-weight:600;margin:auto 0 14px;max-width:460px;color:#fff}
+.login-art p{color:#9EA1A8;max-width:420px;margin:0 0 36px;font-size:15px}
+.steps{display:grid;gap:2px;max-width:420px}
+.steps div{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13.5px;color:#C9CACD}
+.steps span{font:500 11px var(--mono);color:#6E7178;width:22px}
+.login-side{display:grid;place-items:center;padding:32px;background:var(--bg)}
+.login-card{width:100%;max-width:400px}
+.login-card h2{font-size:24px;font-weight:600;letter-spacing:-.035em;color:var(--ink);margin:0 0 6px}
+
+/* ---------- Modal / toast ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(21,23,28,.28);backdrop-filter:blur(3px);display:grid;place-items:center;z-index:60;padding:16px;animation:enter .15s}
+.modal{background:var(--surface);border-radius:var(--r-lg);width:100%;max-width:440px;padding:26px;box-shadow:var(--sh-3);border:1px solid var(--line);animation:pop .2s var(--ease)}
+.modal h3{margin:0 0 20px;font-size:17px;letter-spacing:-.02em}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s var(--ease);z-index:70;pointer-events:none;box-shadow:var(--sh-3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:1100px){.stages{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:960px){.grid3{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.login{grid-template-columns:1fr}.login-art{padding:36px 28px}.login-art h1{font-size:32px;margin-top:48px}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;z-index:50;width:264px;left:0;top:0;transform:translateX(-100%);transition:transform .25s var(--ease);background:var(--bg);box-shadow:var(--sh-3)}
+  .side.on{transform:none}
+  .main{margin:0;border:0;border-radius:0;min-height:100vh}
+  .mtop{display:flex}
+  .page{padding:24px 16px 64px}
+  .ph h1{font-size:24px}
+  .stages{grid-template-columns:1fr 1fr}
+  .grid3,.sugs{grid-template-columns:1fr}
+  .chat{height:calc(100vh - 110px)}
+  .brief{flex-wrap:wrap}
+  .hide-m{display:none}
+  .login-art .steps{display:none}
+}
+
+/* ---------- Finished-product layer ---------- */
+.topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:10px;height:60px;padding:0 20px 0 28px;border-bottom:1px solid var(--line-2);background:rgba(255,255,255,.82);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-width:0;overflow:hidden}
+.crumbs a:hover{color:var(--ink)}
+.crumbs b{color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs .sep{color:var(--faint)}
+.search-btn{display:flex;align-items:center;gap:9px;height:36px;padding:0 7px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--faint);font-size:13px;width:300px;transition:border-color .15s,color .15s}
+.search-btn:hover{border-color:#D6D5CF;color:var(--muted)}
+.search-btn svg{width:15px;height:15px;flex:none}
+.search-btn span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+kbd{font:500 10.5px var(--mono);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.livepill{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:0 11px;height:30px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line-2);white-space:nowrap}
+.livepill i{width:7px;height:7px;border-radius:50%;background:#22A45D;animation:live 2s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 #22A45D66}70%{box-shadow:0 0 0 6px #22A45D00}100%{box-shadow:0 0 0 0 #22A45D00}}
+.icon-btn{position:relative;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);border:1px solid var(--line);background:var(--surface);transition:background .15s}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn svg{width:17px;height:17px}
+.ndot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--brand);border:2px solid #fff}
+.notif-wrap{position:relative}
+.notif{position:absolute;right:0;top:46px;width:380px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-3);overflow:hidden;animation:pop .16s var(--ease);z-index:30}
+.notif-h{display:flex;align-items:center;padding:12px 12px 12px 16px;border-bottom:1px solid var(--line-2);font-weight:600;font-size:13.5px}
+.notif a{display:flex;gap:11px;padding:12px 16px;border-bottom:1px solid var(--line-2);font-size:13px;align-items:flex-start}
+.notif a:last-child{border-bottom:0}
+.notif a:hover{background:var(--surface-2)}
+.notif a.unread{background:#FFF7F6}
+.pal-bg{position:fixed;inset:0;background:rgba(21,23,28,.32);backdrop-filter:blur(4px);z-index:80;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;animation:enter .15s}
+.pal{width:min(640px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-3);overflow:hidden;animation:pop .18s var(--ease)}
+.pal-in{display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line-2)}
+.pal-in input{flex:1;height:56px;border:0;outline:0;font-size:16px;background:none}
+.pal-list{max-height:400px;overflow-y:auto;padding:6px}
+.pal-g{font-size:11.5px;color:var(--faint);padding:10px 10px 4px;font-weight:500}
+.pal-i{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13.5px}
+.pal-i.on{background:var(--hover)}
+.pal-f{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line-2);font-size:11.5px;color:var(--muted);background:var(--surface-2)}
+.kpis > *{position:relative;display:block;padding:18px 20px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--sh-1);overflow:hidden;transition:border-color .15s,box-shadow .2s,transform .2s var(--ease)}
+a.kpi:hover{border-color:#D8D7D1;box-shadow:var(--sh-2);transform:translateY(-2px)}
+.kpis b small{font:500 14px var(--sans);color:var(--muted);margin-left:4px;letter-spacing:0}
+.kpis .spark{position:absolute;right:14px;bottom:14px;opacity:.95}
+.delta{display:inline-flex!important;align-items:center;gap:3px;font:500 11.5px var(--sans)!important;padding:2px 8px 2px 6px;border-radius:20px;background:var(--ok-soft);color:var(--ok)!important}
+.delta.bad{background:var(--risk-soft);color:var(--risk)!important}
+.card-h{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 0}
+.card-h h3{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.015em}
+.card-h p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.card-b{padding:14px 20px 18px}
+.box > .list > *{border-radius:0}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:2px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.grid-2-1{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:40px}
+.grid-1-1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:40px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{font-family:var(--mono);font-size:10px;fill:#A5A8AE}
+.donut{display:flex;flex-direction:column;align-items:center;gap:14px}
+.donut svg circle[data-tip]{transition:stroke-width .15s;cursor:pointer}
+.donut svg circle[data-tip]:hover{stroke-width:22}
+.dl{display:grid;gap:2px;width:100%}
+.dl a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:13px}
+.dl a:hover{background:var(--hover)}
+.dl i{width:9px;height:9px;border-radius:3px}
+.dl b{margin-left:auto;font-weight:500}
+.hb{display:grid;gap:4px}
+.hb-r{display:grid;grid-template-columns:190px 1fr 40px;gap:14px;align-items:center;padding:8px 6px;border-radius:8px;font-size:13px}
+.hb-r:hover{background:var(--hover)}
+.hb-b{height:8px;background:var(--sunk);border-radius:8px;overflow:hidden}
+.hb-b i{display:block;height:100%;background:linear-gradient(90deg,#15171C,#3F434B);border-radius:8px}
+.hb-r:first-child .hb-b i{background:linear-gradient(90deg,var(--brand-2),var(--brand))}
+.hb-r b{text-align:right;font-weight:500}
+.tip{position:fixed;pointer-events:none;z-index:95;background:var(--ink);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;box-shadow:var(--sh-3);opacity:0;transition:opacity .1s;white-space:nowrap}
+.tip.on{opacity:1}
+.feed-i{animation:slidein .7s var(--ease)}
+@keyframes slidein{from{background:#FFF1EF;transform:translateY(-6px)}to{background:transparent;transform:none}}
+.avstack{display:flex}
+.avstack .av{margin-left:-7px;width:24px;height:24px;font-size:9.5px;box-shadow:0 0 0 2px #fff!important}
+.avstack .av:first-child{margin-left:0}
+.stages .row{margin-top:12px}
+.share{height:3px;border-radius:3px;background:var(--sunk);margin-top:12px;overflow:hidden}
+.share i{display:block;height:100%;background:var(--ink)}
+.stages a:nth-child(4) .share i{background:var(--brand)}
+.pav.r-High{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #C23A2F}
+.pav.r-Moderate{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #E39A1B}
+.pav.r-Low{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #22A45D}
+.av.xl{width:64px;height:64px;font-size:22px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto;scrollbar-width:none}
+.tabs button,.tabs a{padding:10px 12px;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500;display:flex;gap:7px;align-items:center;white-space:nowrap;transition:color .15s}
+.tabs button:hover,.tabs a:hover{color:var(--ink)}
+.tabs .on{color:var(--ink);border-bottom-color:var(--brand)}
+.tabs .n{font:500 11px var(--mono);background:var(--sunk);padding:1px 7px;border-radius:10px;color:var(--muted)}
+.tabs .on .n{background:var(--brand);color:#fff}
+.tl{position:relative;padding:4px 0 0 26px;max-width:720px}
+.tl::before{content:"";position:absolute;left:8px;top:10px;bottom:24px;width:1.5px;background:var(--line)}
+.tl-i{position:relative;padding:0 0 24px}
+.tl-i::before{content:"";position:absolute;left:-23px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+.tl-i.now::before{border-color:var(--brand);background:var(--brand);box-shadow:0 0 0 4px #E2483D22}
+.ring{position:relative;width:64px;height:64px;flex:none}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:500 14px var(--mono)}
+.searchbox{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--sh-1);min-width:280px;transition:border-color .15s,box-shadow .15s}
+.searchbox:focus-within{border-color:#A9BBFF;box-shadow:0 0 0 4px var(--accent-soft)}
+.searchbox input{border:0;outline:0;flex:1;background:none;min-width:0}
+.searchbox svg{width:15px;height:15px;color:var(--faint)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.fpill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--surface);font-size:12.5px;font-weight:500;box-shadow:var(--sh-1);transition:.15s}
+.fpill:hover{border-color:#D3D2CC}
+.fpill b{font-weight:500;color:var(--muted)}
+.fpill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fpill.on b{color:#C9CACD}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13.5px}
+tr[hidden]{display:none}
+.roles{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.rlist{position:sticky;top:76px}
+.rlist .li.on{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--brand)}
+.inp:disabled{background:var(--surface-2);color:var(--muted)}
+@media (max-width:960px){.roles{grid-template-columns:1fr}.rlist{position:static}}
+/* Teammates dropdown in menu */
+.nav-dd{display:flex;align-items:center;gap:11px;width:100%;padding:7px 10px;border-radius:9px;font-size:13.5px;text-align:left;margin-bottom:1px;transition:background .15s,color .15s}
+.nav-dd svg:not(.chev){width:16px;height:16px}
+.nav-dd .chev{width:14px;height:14px;margin-left:6px;transition:transform .2s var(--ease)}
+.nav-dd[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.nav-dd .ct{margin-left:auto}
+.nav-sub{display:none}
+.nav-sub.open{display:block;padding:2px 0 6px;animation:pop .2s var(--ease)}
+.nav-sub a{display:flex!important;align-items:center;gap:9px;padding:5px 10px 5px 37px!important;font-size:12.5px!important;margin:0!important;border-radius:8px;position:relative}
+.nav-sub a::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:1px}
+.nav-sub .sdot{width:6px;height:6px;border-radius:50%;flex:none}
+.nav-sub .nm{font-weight:500}
+.nav-sub .rl{margin-left:auto;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}
+@media (max-width:1180px){.hide-t{display:none}.search-btn{width:220px}}
+@media (max-width:1100px){.grid-2-1,.grid-1-1{grid-template-columns:1fr}}
+@media (max-width:760px){.topbar{display:none}.searchbox{min-width:0;width:100%}.ph .spacer{display:none}.hb-r{grid-template-columns:1fr 70px 34px}}
+
+/* ---------- Compact, fits-on-screen layer ---------- */
+.page{padding:24px 32px 28px}
+.ph{margin-bottom:18px}
+.ph h1{font-size:24px}
+.ph p{font-size:14px;margin-top:4px}
+section{margin-bottom:20px}
+h2{margin-bottom:10px}
+.list > *{padding:10px 16px;gap:12px}
+th{padding:9px 16px} td{padding:9px 16px}
+.kpis > *{padding:13px 16px 11px}
+.kpis b{font-size:25px!important;margin:6px 0 4px!important}
+.kpis .spark{bottom:10px}
+.stats{gap:10px}
+.stages{gap:10px}
+.stages a{padding:11px 14px 10px}
+.stages b{font-size:22px;margin:0}
+.stages a::after{top:10px}
+.share{margin-top:9px}
+.grid-2-1,.grid-1-1{margin-bottom:0;gap:12px}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brief-line{display:flex;align-items:center;gap:10px;margin-top:8px!important;color:var(--ink-2)!important;flex-wrap:wrap}
+.brief-line b{color:var(--ink);font-weight:600}
+.brief-line a:hover b{text-decoration:underline}
+.card{display:flex;flex-direction:column;min-width:0}
+.tabs.in{margin:0;padding:0 12px;border-bottom:1px solid var(--line-2)}
+.tabs.in button{padding:12px 10px;font-size:13px}
+.card .tabpane.card-b{padding:12px 18px 14px}
+.chart svg{max-height:230px}
+.row-donut{flex-direction:row!important;align-items:center;justify-content:center;gap:32px;padding:6px 0}
+.row-donut .dl{max-width:240px}
+.box .list.tabpane > *:first-child{border-radius:0}
+.pager{display:flex;align-items:center;gap:6px;padding:10px 16px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+.pager a,.pager span.cur{min-width:28px;height:28px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);padding:0 8px}
+.pager a:hover{background:var(--hover)}
+.pager span.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pager a.off{opacity:.4;pointer-events:none}
+.chat{height:calc(100vh - 130px)}
+.chat.embedded{height:calc(100vh - 492px);min-height:320px}
+@media (min-height:760px) and (min-width:1101px){.page.fit{min-height:calc(100vh - 82px);display:flex;flex-direction:column}.page.fit .fill{flex:1}}
+
+.kv{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.kv > span{font-size:12.5px;color:var(--muted);width:96px;flex:none}
+ul.plain li{padding:10px 16px}
+.agrid{display:grid;grid-template-columns:1fr 1fr}
+.agrid > *{border-bottom:1px solid var(--line-2)!important;border-radius:0!important}
+.agrid > *:nth-child(odd){border-right:1px solid var(--line-2)}
+.rgrid{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.chip.locked{opacity:.5;cursor:not-allowed}
+.ctxbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;margin-bottom:8px;border:1px solid #F3CFCB;background:#FFF6F5;border-radius:12px;font-size:13px}
+.ctxbar b{font-weight:600}
+.ctxx{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--muted)}
+.ctxx:hover{background:#FBE3E0;color:var(--ink)}
+.sysmsg{display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--faint)}
+.sysmsg::before,.sysmsg::after{content:"";flex:1;height:1px;background:var(--line)}
+.bstats > *{padding:11px 16px!important}
+.bstats b{font-size:22px!important}
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filters .searchbox{min-width:260px;height:34px}
+.bulk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 12px}
+.bulk b{color:var(--ink)}
+.brow{cursor:pointer}
+.list > [hidden],[hidden]{display:none!important}
+.brow .cb{flex:none}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.btl{max-height:calc(100vh - 470px);min-height:140px;overflow-y:auto;padding-right:6px}
+.noteform{display:flex;gap:8px;align-items:flex-end;margin-top:12px;border-top:1px solid var(--line-2);padding-top:12px}
+.noteform textarea{height:auto;padding:9px 12px;resize:none;flex:1}
+.dl2{display:grid;gap:0;padding:6px 18px!important}
+.dl2 > div{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13px;min-height:44px}
+.dl2 > div:last-child{border-bottom:0}
+.dl2 > div > span:first-child{width:118px;flex:none;color:var(--muted);font-size:12.5px}
+.dl2 select.mini{flex:1;max-width:240px}
+@media (max-width:1100px){.bgrid{grid-template-columns:1fr}.btl{max-height:none}}
+.tback{width:32px;height:32px;margin-right:2px}
+@media (max-width:960px){.agrid,.rgrid{grid-template-columns:1fr}.agrid > *:nth-child(odd){border-right:0}}
+
+/* ---------- Dark red/black menu (matches sign-in) ---------- */
+.app{background:#121418}
+.side{background:#121418;color:#C9CACD;overflow:hidden}
+.side::before{content:"";position:absolute;width:420px;height:420px;left:-180px;top:-170px;background:radial-gradient(closest-side,rgba(226,72,61,.30),transparent);pointer-events:none}
+.side::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,#000,transparent 55%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);pointer-events:none}
+.side > *{position:relative;z-index:1}
+.side .logo{color:#fff}
+.side .ws{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);box-shadow:none}
+.side .ws b{color:#F2F2F0}
+.side .ws span{color:#8A8D94}
+.side .nav a{color:#B4B6BB}
+.side .nav a:hover{background:rgba(255,255,255,.05);color:#fff}
+.side .nav a:hover svg{color:#D5D6D9}
+.side .nav svg{color:#6E7178}
+.side .nav a.on{background:linear-gradient(90deg,rgba(226,72,61,.22),rgba(226,72,61,.06));color:#fff;box-shadow:inset 2px 0 0 var(--brand),0 0 0 1px rgba(226,72,61,.18)}
+.side .nav a.on svg{color:#FF6B60}
+.side .nav .lbl{color:#5E6168}
+.side .nav-dd{color:#B4B6BB}
+.side .nav-dd svg{color:#6E7178}
+.side .nav-dd:hover{background:rgba(255,255,255,.05);color:#fff}
+.side .nav-dd.on{color:#fff}
+.side .nav-dd.on svg:not(.chev){color:#FF6B60}
+.side .nav-dd .ct{background:rgba(255,255,255,.08);color:#C9CACD}
+.side .nav-sub a{color:#9EA1A8}
+.side .nav-sub a::before{background:rgba(255,255,255,.08)}
+.side .nav-sub a .rl{color:#5E6168}
+.side .nav-sub a:hover{background:rgba(255,255,255,.05);color:#fff}
+.side .nav-sub a.on{background:linear-gradient(90deg,rgba(226,72,61,.22),rgba(226,72,61,.04));color:#fff;box-shadow:none}
+.side .nav-sub a.on .rl{color:#C9CACD}
+.side .nav-sub a.on::before{background:var(--brand);width:2px}
+.side{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2A2D33 transparent}
+.side .nav .ct{background:rgba(255,255,255,.08);color:#C9CACD}
+.side .nav a.on .ct{background:var(--brand);color:#fff}
+.side .me-btn{color:#F2F2F0}
+.side .me-btn:hover{background:rgba(255,255,255,.05)}
+.side .me-btn .muted{color:#8A8D94}
+.side .me-btn .av{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.side .me-menu{background:#1B1E23;border-color:rgba(255,255,255,.08)}
+.side .me-menu button{color:#E4E4E2}
+.side .me-menu button:hover{background:rgba(255,255,255,.06)}
+.side .me{border-top:1px solid rgba(255,255,255,.07);padding-top:10px}
+.main{border-color:transparent}
+.mtop{background:#121418;color:#fff;border-bottom-color:rgba(255,255,255,.08)}
+.mtop #menuBtn{color:#fff;border-radius:8px}
+.mtop #menuBtn:hover{background:rgba(255,255,255,.08)}
+.mtop b{display:flex;align-items:center}
+.wm{display:block;height:17px;width:auto;max-width:100%}
+.side .logo{padding:8px 10px 10px}
+.mtop .wm{height:15px}
+.amark{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:500;font-size:17px;line-height:1;letter-spacing:-.01em}
+.amark-i{font-weight:600}
+.amark-i{width:24px;height:24px;border-radius:6px;background:#fff;color:#121418;display:grid;place-items:center;font-size:13.5px;letter-spacing:0;flex:none}
+.mtop .amark{font-size:16px}
+.mtop .amark-i{width:22px;height:22px;font-size:12.5px}
+.wm.lg{height:24px}
+.wm.card{height:20px;margin:0 0 40px}
+@media (max-width:960px){.wm.card{display:none}}
+.scrim{position:fixed;inset:0;background:rgba(10,11,14,.5);backdrop-filter:blur(2px);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
+.side.on ~ .scrim{opacity:1;pointer-events:auto}
+/* Orchestrate toolbar and history */
+.chat-top{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chat-top .ct-t{font-weight:600;font-size:14px;letter-spacing:-.01em;color:var(--ink);min-width:0}
+.chat-top .btn svg{margin-right:6px}
+.hist-wrap{position:relative}
+.hn{margin-left:7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--surface-2);font-size:11px;display:inline-grid;place-items:center;color:var(--ink-2,#555)}
+.notif.hist{top:38px;width:340px}
+.notif.hist .nh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.hlist{max-height:360px;overflow:auto;padding:6px}
+.hrow{display:flex;align-items:center;gap:4px;border-radius:10px}
+.hrow:hover,.hrow.on{background:var(--surface-2)}
+.hrow.on{box-shadow:inset 2px 0 0 var(--brand)}
+.hopen{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;text-align:left;font-size:13px}
+.hopen .ell{max-width:100%}
+.hdel{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:#A3A3A3;opacity:0;flex:none}
+.hrow:hover .hdel,.hdel:focus-visible{opacity:1}
+.hdel:hover{color:var(--brand);background:#FFF0EE}
+.page.orch .chat{height:calc(100vh - 182px)}
+@media (hover:none){.hdel{opacity:1}}
+@media (max-width:760px){
+  .side{background:#121418;box-shadow:0 0 60px rgba(0,0,0,.5)}
+  .app{background:var(--surface)}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= Icons ================= */
+const P={
+ home:'<path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+ chat:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
+ users:'<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
+ bed:'<path d="M2 18V6M2 14h20v4M22 18v-6a3 3 0 00-3-3h-8v5"/><circle cx="6.5" cy="10.5" r="2"/>',
+ spark:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>',
+ check:'<path d="M20 6L9 17l-5-5"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/>',
+ key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/>',
+ send:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+ bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
+ up:'<path d="M7 17L17 7M9 7h8v8"/>',
+ down:'<path d="M7 7l10 10M17 9v8H9"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ history:'<path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.3M3 4v4h4"/><path d="M12 8v4l3 2"/>'
+};
+const ic=(n,a='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${a}>${P[n]}</svg>`;
+
+/* ================= Data (synthetic demo) ================= */
+const STAGES=['Admission','Clinical progression','Discharge readiness','Discharge','Care transition'];
+const STAGE_SLUG=['admission','progression','readiness','discharge','transition'];
+const STAGE_INFO=[
+ {d:'Patients just admitted. Risk is scored and a progression plan starts on day 0.',a:['admission','ur'],col:['Risk','Predicted stay'],v:p=>[p.risk,p.exp+' days']},
+ {d:'Doctors examine, order tests and treat. Milestones are tracked against the care pathway.',a:['progression','rounds','barrier'],col:['Day','Pending'],v:p=>[`${p.los} of ${p.exp}`,p.bar.length?p.bar[0][0]:'On track']},
+ {d:'Lab reports, authorizations, reviews and clearances needed before a patient can leave.',a:['discharge','auth','casemgmt'],col:['Readiness','Still needed'],v:p=>[p.ready+'%',p.bar.length?p.bar.map(b=>b[0]).join('; '):'Physician sign-off']},
+ {d:'Physician has approved. Discharge documents, medications and billing are being prepared.',a:['discharge','barrier','transition'],col:['Target','Remaining'],v:p=>[p.target,p.bar.length?p.bar[0][0]:'Documents ready for sign-off']},
+ {d:'Connecting patients to home, home health, rehab or another facility, safely.',a:['transition','placement'],col:['Going to','Handoff'],v:p=>[p.dest,p.bar.length?p.bar[0][0]:'Follow-up booked, packet sent']}
+];
+
+const AGENTS=[
+ {id:'admission',nick:'Aiden',role:'Admission Agent',color:'#2B59E8',desc:'Early risk assessment and progression planning',
+  does:['Scores risk the moment a patient is admitted','Predicts length of stay','Starts discharge planning on day 0','Flags patients who need early case management'],works:['progression','casemgmt'],sys:['EHR / ADT']},
+ {id:'progression',nick:'Miles',role:'Progression Agent',color:'#0B7285',desc:'Continuous monitoring of patient milestones',
+  does:['Tracks clinical milestones against care pathways','Watches pending orders, labs and imaging','Flags patients falling behind plan','Keeps readiness scores current'],works:['admission','barrier','discharge'],sys:['EHR','Lab','Radiology']},
+ {id:'rounds',nick:'Riley',role:'Rounds Agent',color:'#7048E8',desc:'Supports multidisciplinary rounds',
+  does:['Prepares a rounds brief for each unit','Summarizes overnight events','Turns round decisions into tasks','Follows up on actions after rounds'],works:['progression','casemgmt'],sys:['EHR','Secure messaging']},
+ {id:'casemgmt',nick:'Casey',role:'Case Management Agent',color:'#1971C2',desc:'Coordinates case management end to end',
+  does:['Assigns and tracks case management work','Schedules family meetings','Keeps the discharge plan up to date','Hands work between care team members'],works:['discharge','placement','rounds'],sys:['EHR','Secure messaging']},
+ {id:'barrier',nick:'Chase',role:'Barrier Resolution Agent',color:'#C0362C',desc:'Finds and resolves avoidable delays',
+  does:['Detects delays across clinical, operational and admin work','Identifies who needs to act','Sends follow-ups and tracks replies','Escalates missed SLAs, with your approval'],works:['progression','auth','discharge'],sys:['EHR','Secure messaging']},
+ {id:'ur',nick:'Vera',role:'Utilization Review Agent',color:'#5F3DC4',desc:'Supports medical necessity and level-of-care review',
+  does:['Prepares medical-necessity reviews','Supports observation vs. inpatient decisions','Assembles clinical evidence for payers','Flags continued-stay reviews'],works:['auth','casemgmt'],sys:['EHR','Payer portals']},
+ {id:'auth',nick:'Alex',role:'Authorization Agent',color:'#A35F00',desc:'Handles payer authorizations and follow-ups',
+  does:['Submits payer authorizations','Follows up until a decision is made','Logs reference numbers and outcomes','Notifies the team when approvals land'],works:['ur','placement','discharge'],sys:['Payer portals']},
+ {id:'discharge',nick:'Drew',role:'Discharge Agent',color:'#17803D',desc:'Discharge planning and readiness coordination',
+  does:['Scores discharge readiness','Tracks the discharge checklist','Drafts discharge documents for physician review','Targets discharges before noon'],works:['barrier','transition','throughput'],sys:['EHR','Pharmacy']},
+ {id:'placement',nick:'Piper',role:'Placement Agent',color:'#C2255C',desc:'Post-acute facility placement',
+  does:['Matches skilled nursing, rehab and home health providers','Checks payer network fit','Sends referrals, with your approval','Tracks acceptances and bed dates'],works:['auth','casemgmt','transition'],sys:['Post-acute network']},
+ {id:'transition',nick:'Taylor',role:'Transition Agent',color:'#087F5B',desc:'Safe and coordinated care transitions',
+  does:['Books follow-up appointments','Arranges transport and equipment','Sends handoff packets to the next provider','Checks in after discharge'],works:['discharge','placement'],sys:['Transport','Post-acute network']},
+ {id:'throughput',nick:'Max',role:'Throughput Agent',color:'#364FC7',desc:'Hospital capacity and patient flow',
+  does:['Forecasts bed demand','Tracks occupancy and ED boarding','Recommends early discharges','Highlights avoidable inpatient days'],works:['discharge','barrier'],sys:['EHR / ADT','Bed board']}
+];
+const A=Object.fromEntries(AGENTS.map(a=>[a.id,a]));
+const ARES={id:'ares',nick:'Ares',role:'Orchestrator',color:'#E2483D'};
+const ACTIVITY={
+ admission:[['09:12','Admitted Sofia Alvarez · predicted stay 4.0 days, moderate risk'],['08:40','Started discharge plan for Marcus Reid'],['07:55','Referred Grace Nakamura for early case management']],
+ progression:[['09:20','CT abdomen still pending for Daniel Okafor (3h)'],['09:02','Ravi Menon on pathway · day 4 of 4'],['08:31','Lipase result posted for Daniel Okafor']],
+ rounds:[['09:05','Rounds brief ready for 5 North · 14 patients'],['08:50','Captured 6 decisions from 7 West rounds'],['Yesterday','Closed 9 of 9 round follow-ups']],
+ casemgmt:[['09:15','Family meeting set for Henry Castillo · 16:00'],['08:44','Updated discharge plan for Margaret Lindqvist'],['08:10','Assigned skilled nursing referral to James Patel']],
+ barrier:[['09:18','Followed up with Cardiology on Ravi Menon’s echo read'],['08:58','Pharmacy reconciling meds for Peter Andersson'],['08:20','Detected: transport not booked for Lucia Romano']],
+ ur:[['09:10','Prepared level-of-care review for Marcus Reid'],['08:35','Continued-stay criteria met · Thomas Whitfield'],['Yesterday','Submitted evidence packet to Medicare']],
+ auth:[['09:14','Called Bluecrest about Margaret Lindqvist · decision by 15:00'],['08:30','Approved: skilled nursing stay for Lucia Romano'],['08:05','Submitted home health request for Ravi Menon']],
+ discharge:[['09:22','Aisha Bello is 96% ready · waiting on physician sign-off'],['09:00','Drafted discharge summary for Fatima Haddad'],['08:15','4 discharges planned before noon']],
+ placement:[['09:08','Lakeview Rehab accepted Margaret Lindqvist · bed Dec 2'],['08:47','Sent rehab referrals for Henry Castillo to 3 facilities'],['Yesterday','2 declines for Henry Castillo, searching wider']],
+ transition:[['09:16','Booking transport for Lucia Romano · 11:30'],['08:52','Follow-up with primary care booked for Oliver Grant'],['08:12','Handoff packet sent to Meridian Home Health']],
+ throughput:[['09:25','Forecast: 9 beds needed by 14:00'],['09:00','Occupancy 92% · 6 patients boarding in ED'],['08:30','Recommended 4 early discharges']]
+};
+
+const PATIENTS=[
+ {id:'P-10428',name:'Daniel Okafor',age:46,sex:'M',bed:'5N-08',dx:'Acute cholecystitis',stage:1,los:2.1,exp:3.5,risk:'Moderate',payer:'Harbor Health PPO',ready:48,target:'Dec 3',dest:'Home',bar:[['CT abdomen read pending','barrier','3h']]},
+ {id:'P-10431',name:'Margaret Lindqvist',age:81,sex:'F',bed:'7W-03',dx:'Hip fracture, after surgery',stage:2,los:5.4,exp:5.0,risk:'High',payer:'Bluecrest Medicare Adv.',ready:74,target:'Dec 2',dest:'Skilled nursing',bar:[['Skilled nursing authorization pending','auth','1d 4h'],['Facility bed date not confirmed','placement','9h']]},
+ {id:'P-10433',name:'Ravi Menon',age:63,sex:'M',bed:'6S-14',dx:'Heart failure exacerbation',stage:2,los:4.2,exp:4.0,risk:'High',payer:'Unity Commercial',ready:81,target:'Dec 1',dest:'Home health',bar:[['Echo report not finalized','barrier','6h']]},
+ {id:'P-10437',name:'Aisha Bello',age:34,sex:'F',bed:'5N-11',dx:'Kidney infection',stage:3,los:2.8,exp:3.0,risk:'Low',payer:'Harbor Health PPO',ready:96,target:'Today',dest:'Home',bar:[]},
+ {id:'P-10440',name:'Thomas Whitfield',age:72,sex:'M',bed:'6S-02',dx:'COPD exacerbation',stage:2,los:3.9,exp:4.5,risk:'Moderate',payer:'Medicare',ready:66,target:'Dec 2',dest:'Home + oxygen',bar:[['Home oxygen qualification test','barrier','4h']]},
+ {id:'P-10442',name:'Sofia Alvarez',age:58,sex:'F',bed:'4E-12',dx:'Pneumonia',stage:0,los:0.4,exp:4.0,risk:'Moderate',payer:'Unity Commercial',ready:12,target:'Dec 4',dest:'Home',bar:[]},
+ {id:'P-10445',name:'Henry Castillo',age:77,sex:'M',bed:'7W-09',dx:'Stroke',stage:2,los:6.8,exp:6.0,risk:'High',payer:'Medicare',ready:70,target:'Dec 2',dest:'Inpatient rehab',bar:[['Rehab placement: 2 declines','placement','1d 9h'],['Therapy evaluation note missing','progression','5h']]},
+ {id:'P-10447',name:'Grace Nakamura',age:41,sex:'F',bed:'4E-05',dx:'Diabetic ketoacidosis',stage:1,los:1.6,exp:3.0,risk:'Moderate',payer:'Harbor Health PPO',ready:35,target:'Dec 3',dest:'Home',bar:[]},
+ {id:'P-10450',name:'Peter Andersson',age:69,sex:'M',bed:'5N-02',dx:'Small bowel obstruction',stage:3,los:4.1,exp:4.5,risk:'Low',payer:'Medicare',ready:91,target:'Today',dest:'Home',bar:[['Discharge meds not reconciled','barrier','1h 40m']]},
+ {id:'P-10452',name:'Lucia Romano',age:88,sex:'F',bed:'7W-14',dx:'Urosepsis',stage:4,los:7.2,exp:6.5,risk:'Moderate',payer:'Bluecrest Medicare Adv.',ready:100,target:'Today',dest:'Skilled nursing',bar:[['Transport not booked','transition','50m']]},
+ {id:'P-10455',name:'Marcus Reid',age:52,sex:'M',bed:'6S-09',dx:'Chest pain, rule out ACS',stage:0,los:0.3,exp:1.5,risk:'Low',payer:'Unity Commercial',ready:20,target:'Dec 2',dest:'Home',bar:[['Observation vs. inpatient status','ur','2h']]},
+ {id:'P-10458',name:'Fatima Haddad',age:66,sex:'F',bed:'4E-16',dx:'Cellulitis',stage:3,los:3.3,exp:3.5,risk:'Low',payer:'Medicare',ready:88,target:'Today',dest:'Home',bar:[['Final physician review','discharge','35m']]},
+ {id:'P-10460',name:'Oliver Grant',age:29,sex:'M',bed:'5N-15',dx:'Appendicitis, after surgery',stage:4,los:1.9,exp:2.0,risk:'Low',payer:'Harbor Health PPO',ready:100,target:'Today',dest:'Home',bar:[]},
+ {id:'P-10463',name:'Eleanor Brooks',age:79,sex:'F',bed:'6S-11',dx:'Atrial fibrillation',stage:1,los:2.4,exp:3.0,risk:'Moderate',payer:'Medicare',ready:41,target:'Dec 3',dest:'Home health',bar:[['INR result pending','progression','2h']]}
+];
+const PT=Object.fromEntries(PATIENTS.map(p=>[p.id,p]));
+
+const PERMS=[
+ ['overview','View overview'],['patients','View patients'],['orchestrate','Use orchestration chat'],['teammates','View and ask AI teammates'],
+ ['approvals','Approve agent actions'],['resolve','Resolve and escalate barriers'],['users','Manage users'],['roles','Manage roles'],['settings','Configure platform']
+];
+const DEFAULT={
+ roles:[
+  {name:'Super Admin',desc:'Full access to everything. Cannot be restricted',perms:PERMS.map(p=>p[0]),locked:true},
+  {name:'Admin',desc:'Manages users, roles and configuration',perms:PERMS.map(p=>p[0])},
+  {name:'Physician',desc:'Clinical lead who reviews and signs off',perms:['overview','patients','orchestrate','teammates','approvals','resolve'],agents:['admission','progression','rounds','barrier','discharge','transition']},
+  {name:'Nurse',desc:'Bedside care coordination',perms:['overview','patients','orchestrate','teammates','resolve'],agents:['progression','rounds','barrier','discharge','transition']},
+  {name:'Case Manager',desc:'Discharge planning and placement',perms:['overview','patients','orchestrate','teammates','approvals','resolve'],agents:['rounds','casemgmt','barrier','auth','discharge','placement','transition']},
+  {name:'UR Specialist',desc:'Utilization review and authorizations',perms:['overview','patients','orchestrate','teammates','approvals'],agents:['admission','casemgmt','barrier','ur','auth']}
+ ],
+ users:[
+  {id:'u0',name:'Michael Torres',email:'m.torres@stmeridian.org',role:'Super Admin',active:true,last:'2 h ago'},
+  {id:'u1',name:'Sarah Chen',email:'sarah.chen@stmeridian.org',role:'Admin',active:true,last:'Now'},
+  {id:'u2',name:'Dr. Arjun Raman',email:'a.raman@stmeridian.org',role:'Physician',active:true,last:'12 min ago'},
+  {id:'u3',name:'Maria Lopez',email:'maria.lopez@stmeridian.org',role:'Nurse',active:true,last:'1 h ago'},
+  {id:'u4',name:'James Patel',email:'james.patel@stmeridian.org',role:'Case Manager',active:true,last:'25 min ago'},
+  {id:'u5',name:'Priya Shah',email:'priya.shah@stmeridian.org',role:'UR Specialist',active:true,last:'3 h ago'},
+  {id:'u6',name:'Dr. Lena Ortega',email:'l.ortega@stmeridian.org',role:'Physician',active:false,last:'Invited'}
+ ],
+ settings:{
+  hospital:'St. Meridian Medical Center', timezone:'America/Chicago',
+  agents:Object.fromEntries(AGENTS.map(a=>[a.id,{on:true,mode:'Act with approval'}])),
+  guard:{approveOutbound:true,approveEscalation:true,approveReferral:true},
+  notify:{approvals:true,escalations:true,digest:false},
+  ints:{'EHR / EMR':true,'Payer portals':true,'Lab & radiology':true,'Pharmacy':true,'Post-acute network':true,'Transport':false}
+ },
+ approvals:[
+  {id:'ap1',a:'placement',t:'Send skilled nursing referral',d:'Margaret Lindqvist → Lakeview Rehab'},
+  {id:'ap2',a:'discharge',t:'Request discharge order review',d:'Aisha Bello · 96% ready'},
+  {id:'ap3',a:'barrier',t:'Escalate echo read to Cardiology lead',d:'Ravi Menon · 6 h, over 4 h SLA'},
+  {id:'ap4',a:'auth',t:'Submit rehab authorization',d:'Henry Castillo · Medicare'}
+ ],
+ me:null
+};
+
+/* ================= State ================= */
+const KEY='areshealth-demo-v6';
+let S;
+try{ S=JSON.parse(localStorage.getItem(KEY))||null; }catch(e){ S=null; }
+if(!S||!S.roles) S=JSON.parse(JSON.stringify(DEFAULT));
+S.escalated=S.escalated||[];
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+
+/* ================= Barriers data model (saved in the browser) ================= */
+const toMin=s=>{let m=0;const d=s.match(/(\d+)d/),h=s.match(/(\d+)h/),mm=s.match(/(\d+)m/);if(d)m+=d[1]*1440;if(h)m+=h[1]*60;if(mm)m+=+mm[1];return m;};
+const fmtAge=m=>{m=Math.max(0,Math.round(m));const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h`:h?`${h}h${mm?' '+mm+'m':''}`:`${mm}m`;};
+const catOf=(a,t)=>({auth:'Administrative',ur:'Administrative',placement:'Operational',transition:'Operational'}[a]||(/med|transport/i.test(t)?'Operational':'Clinical'));
+const SLA={Clinical:240,Operational:120,Administrative:1440};
+const SEVS=['High','Medium','Low'];
+function seedBarriers(){ let n=1040; return PATIENTS.flatMap(p=>p.bar.map(b=>{ const mins=toMin(b[2]), cat=catOf(b[1],b[0]); return {id:'B-'+(n++),pid:p.id,t:b[0],a:b[1],cat,mins,sev:mins>=1440?'High':mins>=240?'Medium':'Low',status:'open',assignee:null,followed:false,
+  events:[{k:'detect',a:b[1],txt:`${A[b[1]].nick} detected the delay`,ago:mins},{k:'route',a:b[1],txt:`Routed to the responsible team`,ago:Math.max(mins-10,1)},{k:'follow',a:b[1],txt:`${A[b[1]].nick} sent a follow-up with the patient's target date`,ago:Math.max(Math.round(mins/2),1)}]}; })); }
+if(!S.barriers) S.barriers=seedBarriers();
+S.ready=S.ready||{};
+const BARRIERS=S.barriers;
+const PT0=Object.fromEntries(PATIENTS.map(p=>[p.id,p]));
+PATIENTS.forEach(p=>{ if(S.ready[p.id]!=null) p.ready=S.ready[p.id]; delete p.bar; Object.defineProperty(p,'bar',{configurable:true,get(){ return BARRIERS.filter(b=>b.pid===p.id&&b.status!=='resolved').sort((x,y)=>y.mins-x.mins).map(b=>[b.t,b.a,fmtAge(b.mins),b.id]); }}); });
+const bById=id=>BARRIERS.find(b=>b.id===id);
+const overdue=b=>b.status!=='resolved'&&b.mins>SLA[b.cat];
+const slaLeft=b=>SLA[b.cat]-b.mins;
+function bEvent(b,k,txt,a){ b.events.push({k,txt,a:a||null,by:me()?me().name:null,at:clockNow(),ago:0}); }
+function setReady(p,d){ p.ready=Math.max(0,Math.min(100,p.ready+d)); S.ready[p.id]=p.ready; }
+function resolveB(b,note){ b.status='resolved'; b.resolution=note||'Resolved'; b.resolvedBy=me().name; b.resolvedAt=clockNow(); bEvent(b,'resolve',`Resolved: ${b.resolution}`); setReady(PT0[b.pid],8); S.approvals=S.approvals.filter(x=>x.bid!==b.id); LIVE.unshift({a:b.a,t:`Barrier cleared: ${b.t}`,time:clockNow(),href:'#/barriers/'+b.id}); }
+const CHATS={main:[]}; // per session
+const me=()=>S.users.find(u=>u.id===S.me);
+const roleOf=u=>S.roles.find(r=>r.name===u.role)||{perms:[]};
+const isSuper=u=>!!u&&u.role==='Super Admin';
+const can=p=>{ const u=me(); return !!u && (isSuper(u) || roleOf(u).perms.includes(p)); };
+const canAgent=id=>{ const u=me(); if(!u) return false; if(isSuper(u)) return true; const r=roleOf(u); return !r.agents || r.agents.includes(id); };
+const myAgents=()=>AGENTS.filter(a=>canAgent(a.id));
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>n.replace('Dr. ','').split(' ').map(x=>x[0]).join('').slice(0,2);
+const uav=(n,c='')=>`<span class="av ${c}">${ini(n)}</span>`;
+const aav=(a,c='')=>`<span class="av ${c}" style="background:${a.color}14;color:${a.color}">${a.nick[0]}</span>`;
+const chip=(id,cx)=>{const a=A[id];return canAgent(id)?`<a class="chip" href="#/teammates/${id}${typeof cx==='string'?'?ctx='+cx:''}">${aav(a)}${a.nick}</a>`:`<span class="chip locked" title="Your role doesn't have access to ${a.nick}">${aav(a)}${a.nick}</span>`};
+const riskDot=r=>`<span class="dot ${r==='High'?'risk':r==='Moderate'?'warn':'ok'}"></span>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400);}
+const go=h=>{ if(location.hash===h) render(); else location.hash=h; };
+let navDepth=0;
+const backBtn=(fallback,label='Back')=>`<button class="btn link small" data-back="${fallback}" style="margin-left:-6px">${ic('back')}${label}</button>`;
+
+/* ================= Reply engine (agent routing) ================= */
+const ready=()=>PATIENTS.filter(p=>p.ready>=85).sort((a,b)=>b.ready-a.ready);
+const openBarriers=()=>BARRIERS.filter(b=>b.status!=='resolved').sort((x,y)=>y.mins-x.mins).map(b=>({id:b.id,p:PT0[b.pid],t:b.t,a:b.a,age:fmtAge(b.mins),b}));
+const RESOLVED={get length(){return BARRIERS.filter(b=>b.status==='resolved').length;}};
+const barrierCat=b=>(b.b&&b.b.cat)||b.cat||catOf(b.a,b.t);
+const SAY={
+ admission:p=>p?`${p.name} was admitted ${p.los} days ago with ${p.dx.toLowerCase()}. I predicted a ${p.exp}-day stay at <b>${p.risk.toLowerCase()} risk</b>, and discharge planning started on day 0 (destination: ${p.dest.toLowerCase()}).`
+   :`Two admissions in the last 12 hours. <b>Sofia Alvarez</b> (4E-12) is moderate risk with a predicted 4.0-day stay, early discharge plan drafted. <b>Marcus Reid</b> (6S-09) is low risk, likely 1.5 days.`,
+ progression:p=>p?`${p.name} is in <b>${STAGES[p.stage].toLowerCase()}</b>, day ${p.los} of an expected ${p.exp}. Readiness is <b>${p.ready}%</b>. ${p.bar.length?'Pending: '+p.bar.map(b=>b[0].toLowerCase()).join('; ')+'.':'All milestones are on track.'}`
+   :`11 of 14 patients are on their care pathway. Three are behind plan: <b>Henry Castillo</b> (+0.8 d), <b>Margaret Lindqvist</b> (+0.4 d) and <b>Ravi Menon</b> (+0.2 d).`,
+ rounds:p=>p?`I'll put ${p.name} on the next rounds brief with the open items so the team can decide on them.`
+   :`The 09:30 rounds brief for 5 North is ready: 14 patients, 3 open barriers and 2 likely discharges today. I'll capture decisions as tasks during rounds.`,
+ casemgmt:p=>p?`Case manager James Patel owns ${p.name}'s plan. Next step: confirm the ${p.dest.toLowerCase()} plan with the family.`
+   :`James Patel has 9 active cases. A family meeting for <b>Henry Castillo</b> is set for 16:00, and I've updated <b>Margaret Lindqvist</b>'s discharge plan.`,
+ barrier:p=>{ const l=p?p.bar.map(b=>({p,t:b[0],a:b[1],age:b[2]})):openBarriers();
+   if(!l.length) return p?`No open barriers for ${p.name}.`:`No open barriers right now.`;
+   return `${p?'Open barriers for '+p.name:l.length+' open barriers, longest first'}:<ul>${l.slice(0,5).map(b=>`<li>${b.t}${p?'':' · '+b.p.name} <span class="muted">· ${b.age} · ${A[b.a].nick}</span></li>`).join('')}</ul>I've sent follow-ups on each and will escalate anything past its SLA once you approve.`; },
+ ur:p=>p?(p.bar.some(b=>b[1]==='ur')?`${p.name} needs an observation vs. inpatient decision. I've prepared the evidence packet for the UR nurse.`:`${p.name} meets continued-stay criteria for today. No review needed.`)
+   :`4 reviews are open. <b>Marcus Reid</b> needs an observation vs. inpatient decision, evidence packet is ready for review.`,
+ auth:p=>p?(p.bar.some(b=>b[1]==='auth')?`The ${p.dest.toLowerCase()} authorization for ${p.name} with ${p.payer} has been pending 1d 4h. I called today; a decision is expected by 15:00.`:`No authorization pending for ${p.name} (${p.payer}).`)
+   :`9 authorizations pending, median wait 11.2 h. Oldest: <b>Margaret Lindqvist</b>'s skilled nursing stay with Bluecrest, decision expected by 15:00.`,
+ discharge:p=>p?`${p.name} is <b>${p.ready}% ready</b> for discharge, target ${p.target}. ${p.ready>=85?'Waiting only on physician sign-off'+(p.bar.length?' and '+p.bar[0][0].toLowerCase():'')+'.':'Still needs clinical progress before discharge.'}`
+   :`${ready().length} patients are 85%+ ready:<ul>${ready().map(p=>`<li><b>${p.name}</b> ${p.bed}, ${p.ready}%${p.bar.length?' <span class="muted">· '+p.bar[0][0].toLowerCase()+'</span>':''}</li>`).join('')}</ul>`,
+ placement:p=>p?(p.dest.match(/nursing|rehab/i)?(p.bar.some(b=>b[1]==='placement')?`Searching ${p.dest.toLowerCase()} options for ${p.name}. ${p.id==='P-10445'?'Two facilities declined; I sent referrals to 3 more.':'Lakeview Rehab accepted; bed available Dec 2.'}`:`${p.name}'s ${p.dest.toLowerCase()} placement is confirmed.`):`${p.name} is going ${p.dest.toLowerCase()}, no facility placement needed.`)
+   :`2 placements in progress: <b>Margaret Lindqvist</b> (accepted by Lakeview Rehab, waiting on authorization) and <b>Henry Castillo</b> (rehab referrals out to 3 facilities).`,
+ transition:p=>p?`For ${p.name} I'll book a 7-day follow-up, arrange transport and send the handoff packet${p.dest!=='Home'?' to the '+p.dest.toLowerCase()+' team':''}.`
+   :`Transport for <b>Lucia Romano</b> is being booked for 11:30. 94% of this week's discharges have a follow-up appointment booked.`,
+ throughput:p=>p?`Discharging ${p.name} today would free bed ${p.bed} for one of the 6 patients boarding in the ED.`
+   :`Occupancy is <b>92%</b> with 6 patients boarding in the ED. I forecast 9 beds needed by 14:00, discharging the ${ready().length} ready patients before noon covers most of it.`
+};
+const TOPICS=[
+ {k:/discharg|go home|ready|send home/,a:['discharge','barrier','transition','throughput'],act:'Send follow-ups for ready patients'},
+ {k:/auth|payer|insur|approv/,a:['auth','ur'],act:'Follow up with payers'},
+ {k:/place|snf|nursing|rehab|facility|post-acute/,a:['placement','casemgmt','auth'],act:'Send pending referrals'},
+ {k:/bed|capacity|occupan|boarder|\bed\b|flow|throughput/,a:['throughput','discharge']},
+ {k:/barrier|delay|stuck|block|waiting|bottleneck/,a:['barrier','progression'],act:'Escalate overdue items'},
+ {k:/round|huddle|mdr/,a:['rounds','progression']},
+ {k:/admi|risk|length of stay|\blos\b|new patient/,a:['admission','progression']},
+ {k:/level of care|necessity|observation|inpatient status|utiliz|review/,a:['ur']},
+ {k:/transition|follow-up|follow up|home health|transport|equipment/,a:['transition']},
+ {k:/case|family|care team/,a:['casemgmt']},
+ {k:/milestone|progress|lab|result|test|imaging|scan/,a:['progression']}
+];
+function reply(text, only, cx){
+ const low=text.toLowerCase();
+ const named=PATIENTS.find(x=>{const n=x.name.toLowerCase().split(' ');return low.includes(n[0])||low.includes(n[n.length-1])||low.includes(x.bed.toLowerCase())});
+ const p=named||(cx&&cx.p)||null;
+ const cb=cx&&cx.b&&(!named||named.id===cx.p.id)?cx.b:null;
+ let agents=[], act=null;
+ (text.match(/@(\w+)/g)||[]).forEach(m=>{const a=AGENTS.find(x=>x.nick.toLowerCase()===m.slice(1).toLowerCase()); if(a&&!agents.includes(a.id)) agents.push(a.id);});
+ if(!agents.length) TOPICS.forEach(t=>{ if(t.k.test(low)){ t.a.forEach(a=>{if(!agents.includes(a))agents.push(a)}); act=act||t.act; } });
+ if(cb&&!agents.length&&!/@/.test(text)){ agents=[cb.a,'barrier'].filter((v,i,s)=>s.indexOf(v)===i); }
+ if(p&&!agents.length){ agents=['progression','discharge'].concat(p.bar.map(b=>b[1])).filter((v,i,s)=>s.indexOf(v)===i); }
+ if(cx&&only&&!agents.includes(only)) agents.unshift(only);
+ const blocked=agents.filter(a=>!canAgent(a)); agents=agents.filter(canAgent);
+ const names=l=>{const n=l.map(x=>'<b>'+A[x].nick+'</b>');return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];};
+ const note=blocked.length?{a:null,html:`Your role doesn't include ${names(blocked)}, so ${blocked.length>1?'they were':'it was'} left out. An admin can change this in Roles.`}:null;
+ let lead=null;
+ if(only){
+   if(!agents.length || agents.includes(only)) agents=[only];
+   else { lead={a:only,html:`That's mostly ${names(agents.slice(0,2))}'s area. I've looped ${agents.length>1?'them':'it'} in.`}; agents=agents.slice(0,2); }
+ }
+ if(!agents.length){
+   if(blocked.length) return {agents:[],parts:[{a:null,html:`That needs ${names(blocked)}, and your role doesn't have access to ${blocked.length>1?'them':'that teammate'}. Ask an admin to enable ${blocked.length>1?'them':'it'} for your role in Roles.`}]};
+   const g=canAgent('progression')?'progression':(myAgents()[0]||{}).id;
+   const msg=`Here's where things stand: ${PATIENTS.length} active patients, ${openBarriers().length} open barriers, ${ready().length} patients ready for discharge.<br>Ask about discharges, authorizations, placement, capacity, barriers or a specific patient, or mention a teammate with <b>@Name</b>.`;
+   return {agents:g?[g]:[],parts:[{a:g||null,html:msg}]};
+ }
+ agents=agents.slice(0,4);
+ const ia=cx&&p&&(!named||named.id===cx.p.id)?intentAnswer(text,p,cb):null;
+ const who=only||(cb&&canAgent(cb.a)?cb.a:agents[0])||null;
+ const binfo=cb?{a:who,html:ia||barrierBrief(cb,who)}:ia?{a:who,html:ia}:null;
+ const parts=(binfo?[binfo]:[]).concat(lead&&!binfo?[lead]:[]).concat(agents.filter(a=>!(binfo&&a===binfo.a)).map(a=>({a,html:SAY[a](p)}))).concat(note?[note]:[]);
+ return {agents:lead?[only,...agents]:agents,parts,act:only?null:act};
+}
+
+/* ================= Chat UI ================= */
+/* Case context for chats: a patient (P-…) or barrier (B-…) selected before pressing Ask */
+const CHAT_CTX={};
+function ctxOf(id){ if(!id) return null; if(id.startsWith('B-')){ const b=bById(id); return b?{b,p:PT0[b.pid]}:null; } return PT0[id]?{p:PT0[id]}:null; }
+const ctxLabel=cx=>cx.b?`${cx.p.name} · ${cx.b.id} ${cx.b.t}`:`${cx.p.name} · ${cx.p.bed}`;
+function setChatCtx(key,id){ const cx=ctxOf(id); if(!cx||CHAT_CTX[key]===id) return; CHAT_CTX[key]=id; const m=CHATS[key]||(CHATS[key]=[]); if(m.length) m.push({sys:'Now talking about '+esc(ctxLabel(cx))}); }
+function barrierBrief(b,who){
+ const p=PT0[b.pid], asg=S.users.find(u=>u.id===b.assignee), last=b.events[b.events.length-1], l=slaLeft(b);
+ const state=b.status==='resolved'?`was resolved by ${esc(b.resolvedBy||'the team')}: ${esc(b.resolution||'')}.`
+  :`has been waiting <b>${fmtAge(b.mins)}</b>, ${l<0?`<b>${fmtAge(-l)} past its SLA</b>`:`${fmtAge(l)} left on its SLA`}. ${asg?'It is assigned to <b>'+esc(asg.name)+'</b>':'Nobody is assigned yet'}${b.status==='escalated'?' and it is escalated to '+esc(b.escTo||'leadership'):''}.`;
+ return `<b>${b.id}</b> (${esc(b.t)}) for <b>${p.name}</b> ${state} Latest: ${esc(last?last.txt:'no updates yet')}.${b.status==='resolved'?'':who===b.a?' I will update the activity as soon as the owner replies.':` <b>${A[b.a].nick}</b> owns this one and I am keeping an eye on it.`}`;
+}
+function intentAnswer(text,p,b){
+ const low=text.toLowerCase(), f=p.name.split(' ')[0], bars=p.bar, pl=n=>n===1?'':'s';
+ const list=bars.map(x=>`${x[0].toLowerCase()} <span class="muted">(${x[2]}, ${A[x[1]].nick})</span>`).join('; ');
+ if(/need from me|what should i|can i help|my part|do for/.test(low)){
+  if(b&&b.status!=='resolved'){ const steps=[]; if(!b.assignee) steps.push('assign an owner'); if(slaLeft(b)<0&&b.status!=='escalated') steps.push('escalate it, since it is past its SLA'); if(b.status==='escalated'&&S.approvals.some(x=>x.bid===b.id)) steps.push('approve the pending escalation in Approvals'); steps.push(`mark it resolved once "${esc(b.t.toLowerCase())}" is sorted`); return `For <b>${b.id}</b>, please ${steps.join(', then ')}. You can do all of this from the barrier page.`; }
+  if(b) return `Nothing. <b>${b.id}</b> is already resolved.`;
+  return bars.length?`For ${f}, help clear ${bars.length} open barrier${pl(bars.length)}: ${list}.${p.ready>=85?' After that, physician sign-off is the last step.':''}`:`Nothing is blocking ${f}. ${p.ready>=85?'Physician sign-off is all that is left.':'Keep the care plan on track and I will flag anything new.'}`;
+ }
+ if(b&&/resolv|how long|eta|when will|when is/.test(low)){ if(b.status==='resolved') return `<b>${b.id}</b> is already resolved: ${esc(b.resolution||'')}.`; const l=slaLeft(b); return l>0?`I expect <b>${b.id}</b> to be cleared within <b>${fmtAge(l)}</b>, inside its ${fmtAge(SLA[b.cat])} SLA, as long as the owner replies to the follow-up.`:`<b>${b.id}</b> is already ${fmtAge(-l)} past its SLA. ${b.status==='escalated'?'It is escalated, so I expect a decision within 2 hours.':'Escalating it is the fastest way to get it cleared today.'}`; }
+ if(b&&/why|reason|waiting|cause/.test(low)) return `${f} is waiting because of <b>${esc(b.t.toLowerCase())}</b>. It is ${/^[aeiou]/i.test(b.cat)?'an':'a'} ${b.cat.toLowerCase()} barrier with ${b.sev.toLowerCase()} severity, open for ${fmtAge(b.mins)}. Until it clears, ${f} cannot move past ${STAGES[p.stage].toLowerCase()} (target discharge ${p.target}).`;
+ if(/go home|discharg|leave|ready|send home/.test(low)) return `${f} is <b>${p.ready}% ready</b> with a target discharge of <b>${p.target}</b>, going ${p.dest.toLowerCase()}. ${bars.length?'Still needed: '+list+'.':'Only physician sign-off is left.'}`;
+ if(/block|stuck|holding|delay/.test(low)) return bars.length?`${bars.length} thing${pl(bars.length)} ${bars.length===1?'is':'are'} holding ${f} up: ${list}.`:`Nothing is blocking ${f} right now.`;
+ if(!b&&/where|journey|stage|status|latest|update|how is/.test(low)) return `${f} is in <b>${STAGES[p.stage].toLowerCase()}</b> (step ${p.stage+1} of 5), day ${p.los} of an expected ${p.exp}. Readiness is ${p.ready}%${bars.length?`, with ${bars.length} open barrier${pl(bars.length)}`:''}.`;
+ return null;
+}
+function chatHTML(key, opts={}){
+ const msgs=CHATS[key]||(CHATS[key]=[]);
+ const agent=opts.agent?A[opts.agent]:null;
+ const cx=ctxOf(CHAT_CTX[key]), cf=cx?cx.p.name.split(' ')[0]:'';
+ const sugs=cx?(cx.b?[`What's the latest on this?`,`Why is ${cf} waiting?`,`What do you need from me?`,`When will this be resolved?`]:[`Where is ${cf} in the journey?`,`What is blocking ${cf}?`,`When can ${cf} go home?`,`What do you need from me?`])
+   :agent?[`What are you working on?`,`Anything stuck right now?`,`What about Margaret Lindqvist?`,`What do you need from me?`]
+   :['Help coordinate pending patient discharges','Which authorizations are still pending?','What is blocking Henry Castillo?','Do we have beds for ED boarders by 2pm?'];
+ const body=msgs.length?msgs.map(m=>m.u?`<div class="msg-u">${esc(m.u)}</div>`:aMsg(m,key)).join('')
+  :`<div class="empty-chat">${agent?`${aav(agent,'lg')}<h2 style="margin-top:12px">Ask ${agent.nick}</h2><p class="muted" style="margin:0">${agent.desc}.</p>`
+     :`<h2>What should we move forward?</h2><p class="muted" style="margin:0">Ares routes your request to the right AI teammates and shows who answered.</p><div class="agentbar">${myAgents().map(a=>`<span title="${a.nick} · ${a.role}">${aav(a,'sm')}</span>`).join('')}</div>`}
+     <div class="sugs">${sugs.map(s=>`<button class="sug" data-ask="${esc(s)}" data-chat="${key}">${esc(s)}</button>`).join('')}</div></div>`;
+ return `<div class="chat ${opts.embedded?'embedded':''}" data-key="${key}" data-agent="${opts.agent||''}">
+  <div class="msgs" id="msgs-${key}">${body}</div>
+  ${cx?`<div class="ctxbar">${pav(cx.p,'sm')}<div style="flex:1;min-width:0" class="ell"><span class="muted">Talking about</span> <b>${cx.p.name}</b>${cx.b?` · <span class="num">${cx.b.id}</span> ${esc(cx.b.t)}`:` · ${cx.p.bed} · ${cx.p.dx}`}</div><a class="btn link xs" href="${cx.b?'#/barriers/'+cx.b.id:'#/patients/'+cx.p.id}">Open</a><button type="button" class="ctxx" data-ctxclear="${key}" aria-label="Stop talking about this case" title="Clear">${ic('x','width="13" height="13"')}</button></div>`:''}
+  <form class="composer" data-form="${key}">
+   <textarea rows="1" placeholder="${cx?'Ask about '+cx.p.name+'…':agent?'Ask '+agent.nick+'…':'Message Ares, or use @ to ask a specific teammate'}" aria-label="Message"></textarea>
+   <div class="row">${agent?'<span class="xs muted">Clinical decisions stay with physicians.</span>':`<div class="mentions hide-m">${myAgents().map(a=>`<button type="button" data-mention="${a.nick}">@${a.nick}</button>`).join('')}</div>`}<span class="spacer"></span><button class="send" aria-label="Send" disabled>${ic('send')}</button></div>
+  </form></div>`;
+}
+function aMsg(m,key){
+ if(m.typing) return `<div class="typing"><i></i><i></i><i></i> ${m.typing}</div>`;
+ if(m.sys) return `<div class="sysmsg"><span>${m.sys}</span></div>`;
+ const showRoute=key==='main';
+ return `<div class="msg-a">
+  ${showRoute&&m.agents.length?`<div class="routed">Referred to ${m.agents.map(chip).join('')}</div>`:''}
+  ${m.parts.map(p=>{const a=p.a?A[p.a]:ARES;return `<div class="part">${aav(a)}<div><div class="who">${a.nick} <span>· ${a.role}</span></div><div class="txt">${p.html}</div></div></div>`}).join('')}
+  ${m.act&&!m.done?`<div class="acts">${`<button class="btn sm dark" data-approve="${key}">${m.act}</button><button class="btn sm" data-skip="${key}">Not now</button>`}</div>`:''}
+ </div>`;
+}
+function sendChat(key,text,agent){
+ text=text.trim(); if(!text) return;
+ const msgs=CHATS[key]||(CHATS[key]=[]);
+ msgs.push({u:text});
+ const r=reply(text,agent||null,ctxOf(CHAT_CTX[key]));
+ const typing={typing:agent?`${A[agent].nick} is thinking…`:r.agents.length?`Routing to ${r.agents.map(a=>A[a].nick).join(', ')}…`:'Ares is checking…'};
+ msgs.push(typing); paintChat(key);
+ setTimeout(()=>{ msgs.splice(msgs.indexOf(typing),1,r); if(key==='main'&&CHATS.main===msgs) saveMain(); paintChat(key); },700+Math.random()*500);
+}
+
+/* ================= Orchestrate history (saved in the browser) ================= */
+let CHAT_ID=null;
+if(!Array.isArray(S.hist)) S.hist=[
+ {id:'h-seed-1',at:'Yesterday 4:12 PM',title:'Which authorizations are still pending?',qs:['Which authorizations are still pending?']},
+ {id:'h-seed-2',at:'Yesterday 10:05 AM',title:'What is blocking Henry Castillo?',qs:['What is blocking Henry Castillo?','What do you need from me?']},
+ {id:'h-seed-3',at:'Monday 2:40 PM',title:'Do we have beds for ED boarders by 2pm?',qs:['Do we have beds for ED boarders by 2pm?']}];
+function saveMain(){
+ const m=(CHATS.main||[]).filter(x=>!x.typing); const u=m.find(x=>x.u); if(!u) return;
+ if(!CHAT_ID) CHAT_ID='h-'+Date.now();
+ const old=S.hist.find(h=>h.id===CHAT_ID);
+ const e={id:CHAT_ID,at:'Today '+clockNow(),title:old?old.title:u.u,msgs:JSON.parse(JSON.stringify(m)),ctx:CHAT_CTX.main||null};
+ S.hist=[e,...S.hist.filter(h=>h.id!==CHAT_ID)].slice(0,30); save();
+ const t=$('.chat-top .ct-t'); if(t) t.textContent=e.title;
+ const n=$('.chat-top .hn'); if(n) n.textContent=S.hist.length; else $('[data-histtoggle]')?.insertAdjacentHTML('beforeend',`<span class="hn">${S.hist.length}</span>`);
+}
+function newChat(){ CHATS.main=[]; CHAT_ID=null; delete CHAT_CTX.main; history.replaceState(null,'','#/orchestrate'); render(); $('.composer textarea')?.focus(); }
+function openHist(id){
+ const h=S.hist.find(x=>x.id===id); if(!h) return;
+ if(!h.msgs){ h.msgs=[]; (h.qs||[]).forEach(q=>{ h.msgs.push({u:q}); h.msgs.push(reply(q,null,null)); }); save(); }
+ CHATS.main=JSON.parse(JSON.stringify(h.msgs)); CHAT_ID=id;
+ if(h.ctx&&ctxOf(h.ctx)) CHAT_CTX.main=h.ctx; else delete CHAT_CTX.main;
+ history.replaceState(null,'','#/orchestrate'); render();
+}
+function histHTML(){
+ return `<div class="nh"><b>Chat history</b><span class="xs muted">${S.hist.length} saved</span></div>
+ <div class="hlist">${S.hist.length?S.hist.map(h=>`<div class="hrow ${h.id===CHAT_ID?'on':''}"><button type="button" class="hopen" data-histopen="${h.id}"><span class="ell">${esc(h.title)}</span><span class="xs muted">${esc(h.at)}${h.msgs?` · ${h.msgs.filter(m=>m.u).length} question${h.msgs.filter(m=>m.u).length===1?'':'s'}`:''}</span></button><button type="button" class="hdel" data-histdel="${h.id}" aria-label="Delete chat" title="Delete">${ic('trash','width="14" height="14"')}</button></div>`).join('')
+  :`<div class="xs muted" style="padding:28px 16px;text-align:center">No saved chats yet. Your conversations appear here.</div>`}</div>`;
+}
+function paintChat(key){
+ const box=$('#msgs-'+key); if(!box) return;
+ const c=box.closest('.chat'); const html=chatHTML(key,{agent:c.dataset.agent||null,embedded:c.classList.contains('embedded')});
+ const tmp=document.createElement('div'); tmp.innerHTML=html;
+ box.innerHTML=tmp.querySelector('.msgs').innerHTML; box.scrollTop=box.scrollHeight;
+ const cb=c.querySelector('.ctxbar'), nb=tmp.querySelector('.ctxbar'); if(cb&&!nb) cb.remove();
+}
+
+/* ================= Views ================= */
+const NAV=[
+ {r:'overview',l:'Overview',i:'home',p:'overview'},
+ {r:'orchestrate',l:'Orchestrate',i:'spark',p:'orchestrate'},
+ {r:'patients',l:'Patients',i:'bed',p:'patients'},
+ {r:'barriers',l:'Barriers',i:'shield',p:'patients',ct:()=>openBarriers().length||''},
+ {r:'teammates',l:'AI teammates',i:'chat',p:'teammates'},
+ {r:'approvals',l:'Approvals',i:'check',p:'approvals',ct:()=>S.approvals.length||''},
+ {g:'Admin'},
+ {r:'users',l:'Users',i:'users',p:'users'},
+ {r:'roles',l:'Roles',i:'key',p:'roles'},
+ {r:'settings',l:'Configuration',i:'gear',p:'settings'}
+];
+/* ================= Product helpers: charts, live feed, notifications ================= */
+const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h;};
+const pav=(p,c='')=>`<span class="av pav r-${p.risk} ${c}" style="background:hsl(${hueOf(p.name)} 38% 94%);color:hsl(${hueOf(p.name)} 32% 30%)">${ini(p.name)}</span>`;
+const clockNow=()=>new Date().toTimeString().slice(0,5);
+function series(seed,n=10,base=50,amp=20){let h=hueOf(seed),out=[];for(let i=0;i<n;i++){h=(h*9301+49297)%233280;out.push(base+((h/233280)-.5)*amp+i*amp/n*.6);}return out;}
+function spark(vals,color='#15171C',w=104,h=34){
+ const mn=Math.min(...vals),mx=Math.max(...vals),x=i=>i*(w/(vals.length-1)),y=v=>h-4-(v-mn)/((mx-mn)||1)*(h-8);
+ const d=vals.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''), id='g'+Math.random().toString(36).slice(2,8);
+ return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".16"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(vals.length-1)}" cy="${y(vals[vals.length-1])}" r="2.6" fill="${color}"/></svg>`;
+}
+function kpi(label,val,unit,delta,good,vals,href){
+ return `<a class="kpi" href="${href}"><span>${label}</span><b>${val}${unit?`<small>${unit}</small>`:''}</b><span class="delta ${good?'':'bad'}">${ic(good?'down':'up','width="11" height="11" stroke-width="2.4"')}${delta}</span>${spark(vals,good?'#14804A':'#C23A2F')}</a>`;
+}
+function flowChart(){
+ const act=[128,131,134,133,137,140,138,141,139,142,140,137,138,136], fc=[134,131,129];
+ const W=680,H=230,pl=34,pr=14,pt=16,pb=28,lo=115,hi=155, n=act.length+fc.length;
+ const x=i=>pl+i*(W-pl-pr)/(n-1), y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+ const days=[...Array(n)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(act.length-1)+i);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'});});
+ const ad=act.map((v,i)=>`${i?'L':'M'}${x(i)} ${y(v)}`).join('');
+ const fd=`M${x(act.length-1)} ${y(act[act.length-1])}`+fc.map((v,i)=>`L${x(act.length+i)} ${y(v)}`).join('');
+ let g='';[120,130,140,150].forEach(v=>g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#EFEEEA"/><text x="${pl-8}" y="${y(v)+3}" text-anchor="end">${v}</text>`);
+ let xl='';days.forEach((d,i)=>{if(i%3===1)xl+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${d}</text>`;});
+ const pts=[...act,...fc].map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="9" fill="transparent" data-tip="${days[i]} · ${i>=act.length?'Forecast ':''}${v} patients"/><circle cx="${x(i)}" cy="${y(v)}" r="${i===act.length-1?4:0}" fill="#15171C" stroke="#fff" stroke-width="2" pointer-events="none"/>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Census trend"><defs><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#15171C" stop-opacity=".12"/><stop offset="1" stop-color="#15171C" stop-opacity="0"/></linearGradient></defs>${g}
+  <line x1="${pl}" x2="${W-pr}" y1="${y(150)}" y2="${y(150)}" stroke="#E2483D" stroke-dasharray="4 4" stroke-opacity=".6"/><text x="${W-pr}" y="${y(150)-6}" text-anchor="end" style="fill:#E2483D">Capacity 150</text>
+  <path d="${ad}L${x(act.length-1)} ${H-pb}L${pl} ${H-pb}Z" fill="url(#fl)"/><path d="${ad}" fill="none" stroke="#15171C" stroke-width="2" stroke-linejoin="round"/>
+  <path d="${fd}" fill="none" stroke="#E2483D" stroke-width="2" stroke-dasharray="5 4"/>${xl}${pts}</svg>`;
+}
+function donut(cats){
+ const tot=cats.reduce((s,c)=>s+c[1],0)||1, cols=['#15171C','#E2483D','#B9BBC0'], R=62, C=2*Math.PI*R; let off=0;
+ const arcs=cats.map((c,i)=>{const len=c[1]/tot*C; const s=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${cols[i]}" stroke-width="18" stroke-dasharray="${Math.max(len-3,0)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)" data-tip="${c[0]}: ${c[1]}"/>`; off+=len; return s;}).join('');
+ return `<div class="donut"><svg viewBox="0 0 180 180" width="170" height="170">${arcs}<text x="90" y="88" text-anchor="middle" style="font:500 30px var(--mono);fill:#15171C">${cats.reduce((s,c)=>s+c[1],0)}</text><text x="90" y="108" text-anchor="middle" style="font:12px var(--sans);fill:#6F737B">open</text></svg>
+ <div class="dl">${cats.map((c,i)=>`<a href="#/barriers?cat=${c[0]}"><i style="background:${cols[i]}"></i>${c[0]}<b class="num">${c[1]}</b></a>`).join('')}</div></div>`;
+}
+function hourBars(){
+ const hrs=[7,8,9,10,11,12,13,14,15,16,17,18], done=[0,1,2,3,0,0,0,0,0,0,0,0], plan=[0,0,0,1,3,2,2,1,1,1,0,1], now=new Date().getHours();
+ const W=680,H=190,pl=26,pr=8,pt=12,pb=26,mx=4,bw=(W-pl-pr)/hrs.length, y=v=>pt+(H-pt-pb)*(1-v/mx);
+ let s='';[0,2,4].forEach(v=>s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#EFEEEA"/><text x="${pl-8}" y="${y(v)+3}" text-anchor="end">${v}</text>`);
+ hrs.forEach((h,i)=>{const X=pl+i*bw+bw*.22,w=bw*.56,d=done[i],p=plan[i];
+  if(d) s+=`<rect x="${X}" y="${y(d)}" width="${w}" height="${H-pb-y(d)}" rx="4" fill="#15171C" data-tip="${h}:00 · ${d} discharged"/>`;
+  if(p) s+=`<rect x="${X}" y="${y(d+p)}" width="${w}" height="${y(d)-y(d+p)}" rx="4" fill="${h<12?'#E2483D':'#D9D8D3'}" data-tip="${h}:00 · ${p} planned${h<12?' (before noon)':''}"/>`;
+  s+=`<text x="${X+w/2}" y="${H-8}" text-anchor="middle">${h}</text>`;});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Discharges by hour">${s}</svg>`;
+}
+function causeBars(){
+ const rows=[['Post-acute placement',14,'placement'],['Payer authorization',9,'auth'],['Diagnostic turnaround',6,'progression'],['Paperwork and medications',5,'discharge'],['Transport',3,'transition']];
+ return `<div class="hb">${rows.map(r=>`<a href="#/teammates/${r[2]}" class="hb-r"><span>${r[0]}</span><div class="hb-b"><i style="width:${r[1]/14*100}%"></i></div><b class="num">${r[1]}d</b></a>`).join('')}</div>`;
+}
+const LIVE=Object.keys(ACTIVITY).map(k=>({a:k,t:ACTIVITY[k][0][1],time:ACTIVITY[k][0][0]})).sort((a,b)=>b.time.localeCompare(a.time));
+const POOL=[['progression','CT abdomen read posted for Daniel Okafor','#/patients/P-10428'],['barrier','Pharmacy finished med reconciliation for Peter Andersson','#/patients/P-10450'],['transition','Transport booked for Lucia Romano at 11:30','#/patients/P-10452'],['auth','Harbor Health confirmed receipt for Daniel Okafor','#/patients/P-10428'],['rounds','Rounds summary ready for 7 West','#/teammates/rounds'],['casemgmt','Family confirmed rehab preference for Henry Castillo','#/patients/P-10445'],['discharge','Discharge summary drafted for Peter Andersson','#/stage/discharge/P-10450'],['throughput','7 West at 96% occupancy, diverting 2 transfers','#/teammates/throughput'],['admission','New admission in 4E-18 scored moderate risk','#/teammates/admission'],['ur','Continued-stay review cleared for Thomas Whitfield','#/patients/P-10440']];
+let poolI=0;
+const feedItem=(e,fresh)=>`<a class="li ${fresh?'feed-i':''}" href="${e.href||'#/teammates/'+e.a}">${aav(A[e.a])}<div style="flex:1;min-width:0"><div>${e.t}</div><div class="xs muted">${A[e.a].nick} · ${A[e.a].role}</div></div><span class="num xs muted">${e.time}</span></a>`;
+const NOTIFS=[
+ {a:'placement',t:'Lakeview Rehab accepted Margaret Lindqvist',time:'09:08',href:'#/patients/P-10431',unread:true},
+ {a:'barrier',t:'Echo read for Ravi Menon is 2 h past its SLA',time:'09:18',href:'#/barriers/B-1043',unread:true},
+ {a:'discharge',t:'Aisha Bello is ready for physician sign-off',time:'09:22',href:'#/stage/discharge/P-10437',unread:true},
+ {a:'throughput',t:'Forecast: 9 beds needed by 14:00',time:'09:25',href:'#/overview',unread:false},
+ {a:'auth',t:'Bluecrest decision for Margaret Lindqvist expected by 15:00',time:'09:14',href:'#/patients/P-10431',unread:false}
+];
+const AG_STATS={admission:[42,93,6.1],progression:[318,95,14.8],rounds:[27,100,3.2],casemgmt:[96,92,9.4],barrier:[64,80,18.6],ur:[58,91,4.7],auth:[71,87,11.3],discharge:[83,92,16.2],placement:[19,79,8.9],transition:[34,91,2.6],throughput:[144,100,5.4]};
+function crumbsFor(r,id,sub){
+ const base=(NAV.find(n=>n.r===r)||{}).l||'Overview';
+ const link=(h,l)=>`<a href="${h}">${l}</a><span class="sep">/</span>`;
+ if(r==='patients'&&id&&PT[id]) return link('#/patients','Patients')+`<b>${PT[id].name}</b>`;
+ if(r==='teammates'&&id&&A[id]) return link('#/teammates','AI teammates')+`<b>${A[id].nick}</b>`;
+ if(r==='barriers'&&id){const b=bById(id);return link('#/barriers','Barriers')+`<b>${b?b.t:'Not found'}</b>`;}
+ if(r==='stage'){const i=Math.max(0,STAGE_SLUG.indexOf(id));return link('#/overview','Overview')+(sub&&PT[sub]?link('#/stage/'+STAGE_SLUG[i],STAGES[i])+`<b>${PT[sub].name}</b>`:`<b>${STAGES[i]}</b>`);}
+ return `<b>${base}</b>`;
+}
+function notifHTML(){
+ return `<div class="notif-h">Notifications<span class="spacer"></span><button class="btn link xs" data-readall>Mark all read</button></div>
+ ${S.approvals.length&&can('approvals')?`<a href="#/approvals" class="unread"><span class="av" style="background:var(--brand);color:#fff">${S.approvals.length}</span><div style="flex:1"><div style="font-weight:500">${S.approvals.length} actions waiting for approval</div><div class="xs muted">Review what your teammates prepared</div></div></a>`:''}
+ ${!NOTIFS.length&&!(S.approvals.length&&can('approvals'))?'<div class="empty">You are all caught up.</div>':''}${NOTIFS.map(n=>`<a href="${n.href}" class="${n.unread?'unread':''}">${aav(A[n.a])}<div style="flex:1;min-width:0"><div>${n.t}</div><div class="xs muted">${A[n.a].nick} · ${n.time}</div></div>${n.unread?'<span class="dot risk" style="margin-top:6px"></span>':''}</a>`).join('')}`;
+}
+
+let TM_OPEN=false, CUR={r:'',id:''};
+function topBack(m){ const r=CUR.r,id=CUR.id; const inPage=(r==='patients'&&id)||r==='stage'||(r==='barriers'&&id)||r==='teammates'; if(!navDepth||r==='overview'||inPage) return ''; return m?`<button data-back="#/overview" aria-label="Back" style="width:32px;height:32px;display:grid;place-items:center;color:#fff">${ic('back','width="18" height="18"')}</button>`:`<button class="icon-btn tback" data-back="#/overview" aria-label="Back" title="Back">${ic('back')}</button>`; }
+const PER=8;
+function pager(total,page,mk){ const pages=Math.ceil(total/PER); if(pages<=1) return ''; return `<div class="pager"><span>Showing ${(page-1)*PER+1} to ${Math.min(page*PER,total)} of ${total}</span><span class="spacer"></span><a class="${page<=1?'off':''}" href="${mk(page-1)}" aria-label="Previous page">‹</a>${[...Array(pages)].map((_,i)=>i+1===page?`<span class="cur">${i+1}</span>`:`<a href="${mk(i+1)}">${i+1}</a>`).join('')}<a class="${page>=pages?'off':''}" href="${mk(page+1)}" aria-label="Next page">›</a></div>`; }
+function tmNav(route){
+ const open=TM_OPEN||route==='teammates';
+ return `<button class="nav-dd ${route==='teammates'?'on':''}" data-tmtoggle aria-expanded="${open}">${ic('chat')}AI teammates<span class="ct">${myAgents().length}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+ <div class="nav-sub ${open?'open':''}">${myAgents().map(a=>`<a href="#/teammates/${a.id}" class="${CUR.r==='teammates'&&CUR.id===a.id?'on':''}"><span class="sdot" style="background:${a.color}"></span><span class="nm">${a.nick}</span><span class="rl">${a.role.replace(' Agent','')}</span></a>`).join('')}</div>`;
+}
+function shell(route, inner, crumbs){
+ const u=me();
+ const items=NAV.filter(n=>n.g?NAV.some(x=>x.p&&['users','roles','settings'].includes(x.p)&&can(x.p)):can(n.p));
+ return `<div class="app">
+  <aside class="side" id="side">
+   <a class="logo" href="#/overview" aria-label="Ares home">${aresMark()}</a>
+   <div class="ws"><div style="min-width:0"><b>${esc(S.settings.hospital)}</b><span>11 teammates online</span></div><span class="live" title="Agents online"></span></div>
+   <nav class="nav">${items.map(n=>n.g?`<div class="lbl">${n.g}</div>`:n.r==='teammates'?tmNav(route):`<a href="#/${n.r}" class="${route===n.r?'on':''}">${ic(n.i)}${n.l}${n.ct&&n.ct()?`<span class="ct">${n.ct()}</span>`:''}</a>`).join('')}</nav>
+   <div class="me">
+    <div class="me-menu hidden" id="meMenu"><button data-switch>Switch user</button><button data-logout>Sign out</button></div>
+    <button class="me-btn" id="meBtn">${uav(u.name)}<div style="min-width:0"><div style="font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name}</div><div class="xs muted">${u.role}</div></div></button>
+   </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+   <div class="mtop"><button id="menuBtn" aria-label="Menu" style="width:32px;height:32px;display:grid;place-items:center">${ic('menu','width="18" height="18"')}</button><b>${aresMark()}</b><span class="spacer"></span><button data-palette aria-label="Search" style="width:32px;height:32px;display:grid;place-items:center;color:#fff">${ic('search','width="18" height="18"')}</button></div>
+   <header class="topbar">
+    <nav class="crumbs" aria-label="Breadcrumb">${crumbs||''}</nav><span class="spacer"></span>
+    <button class="search-btn" data-palette>${ic('search')}<span>Search patients, teammates, pages</span><kbd>Ctrl K</kbd></button>
+    <span class="livepill" title="Agents are live"><i></i>Live <span class="num" id="clock">${clockNow()}</span></span>
+    <div class="notif-wrap"><button class="icon-btn" data-notif aria-label="Notifications">${ic('bell')}${NOTIFS.some(n=>n.unread)||S.approvals.length?'<span class="ndot"></span>':''}</button><div class="notif hidden" id="notif">${notifHTML()}</div></div>
+    ${can('orchestrate')?`<a class="btn dark sm hide-t" href="#/orchestrate">${ic('spark')}Ask Ares</a>`:''}
+   </header>
+   ${inner}
+  </div></div>`;
+}
+const LOGO={w:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjcAAABKCAYAAABHC3WYAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAGHxJREFUeAHtnet13DYThl/55H+UCoJUELmC0BVYrsCbCqxUILoCKxVoU4H9VbB0BVYqIFOBnQrm4whgRK92lwMQF+7uPOfwSLZA4sIB8GKIC6AoiqIoinIEENFVf933V0tPbPprNQ53AUU5Y1yFMBPBmouLiwaKUpjeXk3/YzUVrrfXGkdMn89aEGzd57ODcjb0dvGu/3F3IEjXX6/ULpSzxyn+KWooygLobbES2CvhyCEZFZSzgQeiQrto++vyBRRFURRFUZbNrTCc6a8bFTeKoiiKoiyW3hNzjenpA2Neq7hRFEVRFGXJXMEPo+JGURRFUZSTQsWNoiiKoihLpoMfDypuFEVRFEVZMp/665tH+L9U3CiKoiiKslguLi5Y2LwXBn/ow69/gKIoiqI43P4xZiJYpxtbKjnp7e2O96/B4SXhD/31Bopy7pBu4qccEZRhE7/+9rUginskhGRUUM6O/r0bZ6NfnR3wz01/3YzDqedGURRFUZSjwB2tsJoKp3NuFEVRFEU5KVTcKIqiKIpyUqi4URRFURTlpFBxoyiKoijKSaHiRlEURVGUk0LFjaIoiqIoJ4WKG0VRFEVRTgoVN4qiKIqinBRRN/EjuzXyFezW3Xz9vCMYnxHxD+w2yQ/uzAjp8w2mtwX/1j/zAXGfGZLOoRy4DC7dn/7mLaQRCVfeZiuubYLLOzVCe2E4zf/C5oF/X1Q+tjnw/sfwO3nMCxaen4E+X5ynKVsb3lPnUw9L4d5VhUR5Eu6iexTvf4vLGTsEF8nv6F1zfTxULx/bmVM/XsKjnQoqD9deXE4E69ymfMWeeSgy3g78Q399oTA2vG2yK+ipuGrJ8+ABybYarwTPGcqhjZW2PfHw1tO3JDs2YBf8nu6pwNblfZyPDaKgnCS0/fWRrO1cIRCKdPxChHxtSFgPckH2fd24tH0lf1qytnaNhRAxT5UgLiN85s8e6V/K8QtzqARpmP0csu96RfZ9hbzrYVt/fobBkUNP7e89hbVTXuVBsrZ1BQ+E6fZ65nYEXEi3FC5o9sGdVXUg3kWJG3oqB2nFCRY3ZI1yQ3FpaY4hyNPuW06hebknT9FGM8QNpcvXPRVsTCmdrd2XyhcVqD+k4mYflSANwc8hW+480DipehkKFWqn6NjETX/jO0rbSTEscsyOuBcjbsiqV99y8BY3ZBuzltLSUgKRQ3lEzaz8UKC4oTz14J4yNqZ9XFcUXwDs4pbsJ8kceUoharZpaYe9kYqbfVSCNHg/h57am5Rwnb/FEZCpPJh72t1fbwT3ruABeYgb8YRispXqS/8rzxlJ3TCxG5szsTgjImswfCIuX8nKgWzDyGKIL4O0mP66d4ZjEAGyn4rYXmqkt5dtDJ7ys0JERu8lRz1Y9deGEgscZ9MfYN9XhfTUHBcl9BqO8sTvqkJaDKy9JX9Xym7ICp2hvUkJ13keZH9Z8rvu0/au/9EifXkwK9h2qsKCEIkbV1DcSATPbQikdg3UIiA72uRyWCEho4paIS8GEUSls5cvSC/KpjCImIaRYKuQDwMrBJLMW3ENNOfpBnkxsIIgev0evafceaqQQYwq3zPqnwzywTa2uHc9GnznGHyNMbDlsRiHxKS4GRVUKW6cSs49+v+OkbBJKvCccXA8JfNbhxqpu6+kvYzp+muNCLgOs9R74Tg/xhY4IxFtUI6o9bt/zlvk7+jGGFgxmnsgeJYUbm8MFiRwRgOVFcoR3HfEZq+4cQowuZdCCDcUpT04t8gjbGosg9oJWzGu862xHN5HWRJol0mWFpzMfaxOcyQCSueJefS0zO0kXJ7WKJ+nYSBkoKSEPTY1ymJgBU7pwbfBcmyO+47cXtNnHNrnhju2CmF8gx01P8Cuk+9GfzOwlf9Xz+evtp6Tk7dI/ykqVNhwGX92P4d9YAYu3cWdx2+wc5l8WPXp4v0N/pgK6CpXiAAd0t+56xue8nA5+mlg88A/JR0873WwRhxW8GNs/2PG7yOkMRw8OC/n7BPiBNIa/nCcf0Fma8P+GVI4LOftVUjeRsImlK6/Gjxvrwbb4/bK5709viucLlxn1wijQxx827NudI0Z7xcWgoFt+35HASIIG65vDZ5sf1z/DKzt80+f8vmw9ZxlQOEzrDdkJx6LGgB62odgQ/FIsVrKK/7+uiObLy4LM7qu9qThmvzgGfs1eY7i6am8W/LjRvDsDx7PG9If0sEP+eAyW9P+FUsr4bM2FIcNeexTQ3ZlEqe/JX9qBELWDlvyY0MBkwUprG57eQtHeQrds4bt0HjExXU69L3t4xhXS3m/J880xGJDtl5K+6Th/YZQoQAUvmfNnU+aydazkP7jECt4QHOWgrvE+7Kh+S5lLriPNJ8S4ia4syb/zuaeIrhAyVZ4nw7hauJ5rfA5a4rswqXnFa71uHdD89jQzEaNZFscjPlK4cKw9YhnQxEabPJvEG8ghKzQbcmPlmau1CJbb33f2z5U3DxPw1w2NG9zT0P+fYNX3xMD8htUDgQPLEfxxhI5K89426Bnkn9Hy42sr2twKvG+ne42OcXNLA+Ei18q6DiuFSJCfu+7PfAcqefpDgmhpwq38rhnQ+GIO2FBOnzrXg1PyM8jWyMi5Dd4YVs3wuf6Nu48Wo0mrinME7aNipvnaQglap9Etj/yoUImyN8R0VLkyc80X+CvPONrg55J1isgpaVEs8RpXoORS9y0NHNyJ8mN8yslWn1BduQr3Wm63vOMO8G9Ym/K3Px4ht+QP9GFpkuLz+eVrwHPllIjESRvDCfrsWeeUudrziBJxc3zNITQUoI+ifxERDbvDfn1kTywiOoxH6XDVwCOWXnG1Xo/k/waipbSbywWKnByiJs2Rv5Jnr8KCSG5a3/n5xCSCYRoXo6YUJi4ieqt3EqPqPNyVB7PvRc+s0ZiSF7nqonnbEhOjcRQuMBRcfM8Db60lLBPItkAbiCJiNhKj4/gSj6xncKmszArz3ha72eSvPETu4znQnbSpS+pxU1LcYSN1BhqZIDkXoN6x72t4L4KC4T8xU2NxJDcJkWf+Ug+cEnaYY3SI/UWbg48w0cE1sgEhYllFTfP0+BLEs/2KD0+c7tWSIxHWjhccrHl0lSTPyvPOFrpM1+4Gwzky11j7R0ySR/PA8eHZREr/7eCMLycuUYGXJ4kZf0O50uu9yGdm/SbMJzI1pCprrml3pJls9yR7+v430JGtjrk4HwtbwnsabN2fUUynM3+KQyeWmitIF/2HbS1QgiunjVYCMMmfpUw/EOfgaSTQrdxBdZhGTQx9k4hO8owgqBvkBH3bpuJYDyCqeCPwfGTZR8L11A3gqBXwlGZ5DNatkEL4/L4lyDoszJ3eV5BxitkxJWhtBNU5tMh3wB4DZlwlQ46QpEK+6x12lFkr59dDOJGWlilEr6UAotViVaCME3q0cgeJA3zdmcpqfBSG1sq7AFokI//CcOZQ38kOz9oSgDF3PDQh1oQZpfdSOc8rQs07gwPEtR7k4cm45cEfqeSemmQCCfsK0HQ3B7LR5Yk7l94FFapzhauUyndWMTs3CTKvpSBNJgu6+0O529Mw58Yjlng5P482gjDmYm/v0a8uKLiGsJmIpjZ8WlKkiemyCdtz08Yyjxyl7OkD7ykdPNcKmE4iVc0FVm/7uyDPTfS74MlC4sp3VhIR9IHcUY/VeZ85MEnFEA4Ornc6nCkopcnKkrmfyyRrMLeYyAx1YhWmKZk3ZLUq+1PS5I2K9uIfg+LaOBPnK7AgLsRhvsRaaiE4dYohHDQkhwWN5UwbIOyrFGWWGJD0jB/RgHIrgjg9ElWW4w7HJ+yqSnCDrGZ+VbIa9kJwph9f3BC2uAwpfI2LGSQcDW6R5InJspgJBQ3SGigpETiMY6N9AvCL0jDr4IwD4WFPVO0/jF8cOZRFBbH3zdsbFip3H1T8TeIQyUIk7yzGX2ONHg6xNR4POK/sO7dNJALZQN7wjUfrsb3PR78mXlOiw9FOn9YcWMQziKE9MhbyddwAKWBvC6b0e9ST3OpdzaGO98KSiqyv2PX1qEgix0cb9GgMCxuJA3MP1gGDfxPgo1BzEpkBGGiVlo3Qq7w/emuBvPYngfxHv4NOdvetbvgGo0GNv/cMXQLETwdjhMjCJPC1gb7ChHNuxgPwIzkhoXYTYPz3johNR3OCDdIkPTXDQrD3uCSzgiGxY0RhFvCKIgpJbJiTmaWbNgVFN/IZT8eIfOVwsB+Gv+DO5M+fhY4c+fUVBiJJCd42P46lPPwLEXc+2IEYYJte4do5t9TN2ZGEKbDMlhKu3mqdDgvjDBczP5qDkchbjosg1IvrUNeJs9h2uPql7rsY/BswhwvPXRiJPak4SFvg4eH7YA7Dv6uW2wV3xEgaVgm69QO0VzB77PSXAz86LAMltLJKKeBtL5lOcdPQIeC+5v9gOOiw/Hj3SGMXP3bcxZyM0ySZE/Gp10BEgqcMcN8Ib64fDrYz2KlV8gsjRBb2xbNFcrZ2vB5cixeDY4EnlRceH6Gcob0drcUT3NRcX9s4uYUkHQ411uCpoRrr4PtVD4Pv0uFgxM46/5XPhvIID2mvx7Puunjrfv430OR8qub2G1QVjSPhYyKVEVRZnFs4sbg+JGo2TvkpYP1yAydy8Pc80hc5/SLW/LNkypzfTKrXZyvtIMUcYO8dLA2xqPLBv4rMfVTj6IcgPcgW4j3psSg/D9Y3Egm/RRN5IlRunHuEFnIHMJt6792nqhr2N1lK6TF9BefOv3qzOfjdChLh++9f00EW5Pcb7AAPPbxURQJKuw9kIobg2Ug2ZNn6eRS1PxeOzy5+xvYpdVFKogbnd+5C+7wTfbm8FEUBvE9O2zTmz6el2fswcn5rjvkEc2SZy5lMGagKPGQ1qeXWMYKz1ze+p2wuOGGyEyEm/p7LgyOn1QNfge3VBq2Y1m0x8It5+brv09wo9PSx6LHIBzu5D7CVvZzJJW4ecD3c2QeMopmkbhZiGu+aOOunBYeGwgaFMZjT55ksLiRNACpj3CfRHgm0zEwV3Sc7ORLJ8j4+jT832gnZb7YDn1t4Irn4BQ69bo0DeYxFs0dCnv/HI0wHB8PskZZTsHTrCyLDtPiZQl2V6Ewg+dmCh4JVYV3/axwGviIm/HS65MSMlJcR/rJXeON43ipuRE+hk8jX+PM8DyyZFs0L9L755EnFsJrlKWCosSFBxpmIsx1f/2OsrxGYfjgTGkDdo2yFC+sGLgOQ7Riqg/7U3+96a8b9jzo6h/buTkvDH9qkp5mXTkP0Dkiqd8PztZejWxtccJmhCRt1yXfuZtTZqAocRE7I1CWCoV54dHZvi3VWLjR+gqnQyMIs4KyF/bocEcMucA5hU+aIUhO5706spU9nwVhuK0qOSB7C0WJTyMMl3IT1YO4rTgMCvPC/fxLEJYbixuUodiLSoSkw2H1Xaq8j4laGM7gPPkkDHdMdawRhiuSpxMcjCkLwcMZURX03iyiLRnEjbQBfJd7hHeiDQWXt8RAb8/4c4oINydH4qo1OEPcp8xGEHS1AFe2CDf3rxMENYUGCKc2GFOWhdRbnd0Ol+K1YR7FjUdjwR3tPfKywYnhOmSJgXJ5f4AyRcnVO8eAtDG8PyIxLfE2M7dui4Es9HHxbtwrpENk67wUHmn5CUop1sJwVU5x7xwRixH2L0a/SxsLLrAsGXDxGJwmd5A1VKtc5T3ARtpfmyPq6CTp7HCm9GKaPYWdIKhBATHNZ1sFeISl9edxr6McHmcnou6QFqmQ/wXhdIIwusy9EB7eWOZDDo+s6ytynSUoYixupI0FU6fucN3za5woHt4bpqZ8gtLAGmkFuwGe9L5LJ4gMMjI6YHSKDueN9DBRFtNZvLPOZtjGeHTpZTue9ccgscBxwkZcX2YgbaPneKs6QRijn8zn4+oAexf5uJjWXR/d551D+BwO/DGl93KJwuYZXKDkR/QO173sDxSO12esPvxa8Mwkjb3La0tyko6q++ezV+5rSJxkK+h/5UWZRI6LS8Llnvs3gntrFCB22oTPG+DG1iARZL2D7Xacns/wrT9tijzR7nrjg9cnJJLlOfhzvsuPhBqJEMZfoQCx0taH4e0KDtnNhg4IyP5vd+RH9E9UZOvxFwpn5RlfG/xM8msAiSI2GGQr1ZyCYo5G3ABeDclA21/XiAhNC8qbift3dVSP5UZpRwy3JOPLgWdsBPfXKADFFzf8nnw64ZY8Gx9BGoaR6r50eAl48q8/X2PlieYPxAZ8xc1H4XODOjOXLwlclgYJEMZfoQAx0kZW2Eg41Hb5insm5BPwoTzMEfXMyjPONviZtL+jmuKeAguNbAN1T3E4KnHj0uCrwB/zSTMbabLv+pZkBlodeM5UA8+C9YbiVSrfTmV14Fkbwf01CpAibeTvnWVad1/wZwiaFjVjvDzCFFZ/WgqsP555keArbm6Ez+X0BQ0uSD7I9fLwkW1zWJxdToSTUKEAc9NG/n1sfeBZvuKe6Kk+G4Tln+PcUBxWnnG3s57Z/5E39QqtuBuylY8LYN+ngEv391vyKyRJmo5O3Lh0bCiMlqwwZGO9mogjtNyZnaM0shU1NL17bWRPPKuAdLeYX+41CpAqbXwPhcMd08H67eIYbO2GwmzbaxM8Cvf4tmTt8eCOxvRkfxw2lqgZ8BU3Us/KwC0d6MjI5s1s/Z9UQDEtTXRS9HwgNeUNllChAHPTRv4DjIN9Gs2vzwf7DrL2xvWDB5Q+ti8Ju4Jf2bfSZ/6w6wG8UVAf4A+ELfuuMNp6mew5MNuT4AzCeIMTXBruGPLmO9IysEtP+eLy5h+7yvwS805p3TeR0XfelcEovYyzkQ7702wQjs/Eu7Ogr9+1s5OQOXPXGO38u6d+z7U15l/4wQdlsgvfwA+D7+tPzPaKJzzzqqIKEeHJ1H06G4/n1rCLEvieDvasuh9h31EFmz9u7+9G96xh7UPyHg3sNgL8SfHBXf/uiGPMa6RfWbZUfI8SehxI7DuwNlZ9ds/otv4eWpc72BXYxZaG/7DvD3y+jMvsXK9FjIaO4YPAOpworsHiBprLe+6cmlhlPtD116vts60o3gaLnNYUc3Pen+lp4JPMbBDHxLY15ne3fF3MqP7MXbURKz+f+HgQmjGxdwIW7RX8qA787bs8u/LkOHzmQA1CphKE5Q679GHMpQixLxaK+waYMeuzwXw62MFGhYK8OPTH0QGFHcry+zl0Uu68JPbgLMnb0GGHsHEYLFdwsrCpoezFlc8fWA7ceL8KrevORrm98hJGCeARa9JTmZ0okC6Fl/DzjjjYs9IgHYvZ8C0z3+DPpCfT1efSfUeH/f1FVl5MBXBnWbAKa5CfWY3dseKMdAmeKu4kXu4zVNfAsm1IN4DMhQobIa4D4w3fOpSF25mXc0fyCxgg/NnHv9r3CSEyNWRHj8whZTtU0XEd2BqLv+FHJ7Un1+6Vckg8aoUlCBtmUtwwnNj+4k4sZ4fbIEJjd6w4QVdKOHT99YY7ialK5WxjhXICeEwHW7lqKGLcO2SBw16cDnlh+2Ix+jJmo+hsgPOUuvMf4Hy8cSfVZ8HVTRZyHebz0544Oti63SENcz/BHyMN/Gh8AjuHBAucmJ69Kf6MXYfnIhI3A6MOl0dFHdIwqL/FKMBSjIQDN9I5RM5jRwMrKn3nPDROAA9p7ZCPoYP85VzFcAycFyd1/R4YbO2XVGLU1R9u5FMOysb5yP45bPQpbm5H9qMgjthtEKd5jTPD85NihwAvpPNgstBO3Xc0sP1FNlGfHLLLw0KW5u5jQ9MbH0mWHR/lUnAJFL4c+hBfSVD2gem9duXbUnyipJvOcCm4R/xsa9IN46RsyC4zjj0JWZIf/gzC9hhjKXdLdgnu1H4tG8GzvJaCT+RPEt/O/GSIY2BD0229hAoFiJU2mu57Woq3Nxj3HXcUpy3+6p5VTcQpWfK+ggc0dym4BOcSXfNF9gVU7uKlj/zvqcarg1V9n2FXFki+KQ5xTj3Xh6a/aCLMZywAN4Ja46nMr/BU5vy7pMPoYL1j/8DOqXm4SDQ/wI1kH0ezO9Lrs0JqWJ7L6f7sfsZK9/8wbTO5Pm1sUzRtzlPLF1xDxtdvkL+7YYn/8M4+XeSZi7ITN2Lma8gPfxKR1p0OI/vz8BBK3qHvsvedDPmjp1WM/K4O5W2oUzwHROR12oqDy+81psuvw1PZrYU2sBaEKWVLa0GYybSxV57s8vztA6L5Xn4f72N9vXDPueGL7J42Fax9GEzX5W07kba9HeL311yffpQ88wKJIDuiMfje6B87qXP/3JQS1+iYrf9ebLk7OxlsZcwgaL6V7BCV/ThbG97fwNG+tz11p8OR2+COtjh6e7Cnve+g9VeEExxcdo8Dgtxltqcudzji9/d/2eikd0QzjBoAAAAASUVORK5CYII=',k:'data:image/png;base64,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'};
+const aresMark=()=>`<span class="amark" role="img" aria-label="Ares"><span class="amark-i" aria-hidden="true">A</span><span class="amark-t" aria-hidden="true">Ares</span></span>`;
+const wm=(c,cls='wm')=>`<img class="${cls}" src="${LOGO[c]}" alt="Areshealth.ai" width="567" height="74">`;
+const V={};
+
+V.login=()=>`<div class="login">
+ <div class="login-art">
+  <div class="logo" style="padding:0">${wm('w','wm lg')}</div>
+  <h1>Every patient, moving forward.</h1>
+  <p>An agentic workforce that coordinates the work around care, from admission to the next care setting, under your team's oversight.</p>
+  <div class="steps">${STAGES.map((s,i)=>`<div><span>0${i+1}</span>${s}</div>`).join('')}</div>
+ </div>
+ <div class="login-side"><div class="login-card">
+ ${wm('k','wm card')}
+ <h2>Sign in</h2>
+ <p class="muted" style="margin:0 0 24px">Choose a user to continue. Each role sees its own workspace.</p>
+ <div class="box list">${S.users.filter(u=>u.active).map(u=>`<button class="li click" data-login="${u.id}" style="width:100%;text-align:left">${uav(u.name)}<div style="flex:1"><div style="font-weight:500">${u.name}</div><div class="xs muted">${u.role}</div></div>${ic('back','width="14" height="14" style="transform:rotate(180deg);color:#A3A3A3"')}</button>`).join('')}</div>
+ <p class="xs muted" style="margin:18px 0 0">Demo environment · synthetic patient data</p>
+</div></div></div>`;
+
+V.overview=()=>{
+ const u=me(), first=u.name.replace('Dr. ','').split(' ')[0], h=new Date().getHours();
+ const bars=openBarriers();
+ const cats=['Clinical','Operational','Administrative'].map(c=>[c,bars.filter(b=>barrierCat(b)===c).length]);
+ return `<div class="page wide fit">
+ <div class="ph"><div><div class="eyebrow">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><h1>Good ${h<12?'morning':h<18?'afternoon':'evening'}, ${first}</h1>
+  <p class="brief-line"><span class="avstack">${['discharge','barrier','auth','throughput'].map(id=>aav(A[id])).join('')}</span><span><b>${ready().length} patients</b> ready to go home · Chase is on <b>${bars.length} barriers</b>${can('approvals')&&S.approvals.length?` · <a href="#/approvals"><b>${S.approvals.length} approvals</b> waiting</a>`:''}</span></p></div></div>
+ <section class="stats kpis">
+  ${kpi('Average length of stay','4.1','days','0.4 d vs. baseline',true,[4.7,4.6,4.6,4.5,4.4,4.4,4.3,4.2,4.2,4.1],'#/patients')}
+  ${kpi('Ready for discharge',ready().length,'',`${PATIENTS.filter(p=>p.target==='Today').length} planned today`,true,[2,3,2,4,3,4,5,4,5,ready().length],'#/stage/discharge')}
+  ${kpi('Open barriers',bars.length,'',`${12+RESOLVED.length} cleared today`,true,[19,18,17,17,15,16,14,13,13,bars.length],'#/barriers')}
+  ${kpi('Bed occupancy','92','%','6 boarding in ED',false,[86,87,88,88,90,91,90,92,91,92],'#/teammates/throughput')}
+ </section>
+ <section class="stages">${STAGES.map((s,i)=>{const l=PATIENTS.filter(p=>p.stage===i);return `<a href="#/stage/${STAGE_SLUG[i]}"><span class="small muted">${s}</span><div class="row" style="justify-content:space-between;margin-top:6px"><b>${l.length}</b><div class="avstack">${l.slice(0,3).map(p=>pav(p)).join('')}</div></div><div class="share"><i style="width:${l.length/PATIENTS.length*100}%"></i></div></a>`}).join('')}</section>
+ <div class="grid-2-1 fill">
+  <div class="box card">
+   <div class="tabs in" data-group="ch"><button class="on" data-tab="flow">Patient flow</button><button data-tab="hour">Discharges by hour</button><button data-tab="bar">Barriers</button><button data-tab="cause">Avoidable days</button></div>
+   <div class="tabpane card-b chart" data-group="ch" data-pane="flow"><div class="row" style="margin-bottom:6px"><span class="xs muted">Midnight census, 14 days and Max's 3-day forecast</span><span class="spacer"></span><div class="legend hide-m"><span><i style="background:#15171C"></i>Census</span><span><i style="background:#E2483D"></i>Forecast</span></div></div>${flowChart()}</div>
+   <div class="tabpane card-b chart" data-group="ch" data-pane="hour" hidden><div class="xs muted" style="margin-bottom:6px">Today · red bars are planned before noon</div>${hourBars()}</div>
+   <div class="tabpane card-b" data-group="ch" data-pane="bar" hidden><div class="donut row-donut">${donut(cats).replace('<div class="donut">','').replace(/<\/div>$/,'')}</div></div>
+   <div class="tabpane card-b" data-group="ch" data-pane="cause" hidden><div class="xs muted" style="margin-bottom:8px">Last 30 days · 37 avoidable days</div>${causeBars()}</div>
+  </div>
+  <div class="box card">
+   <div class="tabs in" data-group="act"><button class="on" data-tab="att">Needs attention <span class="n">${bars.length}</span></button><button data-tab="live">Live</button><span class="spacer"></span><a class="btn link small" href="#/barriers" style="align-self:center">View all</a></div>
+   <div class="tabpane list" data-group="act" data-pane="att">${bars.length?bars.slice(0,4).map(b=>`<a class="li" href="#/barriers/${b.id}">${pav(b.p)}<div style="flex:1;min-width:0"><div style="font-weight:500" class="ell">${b.t}</div><div class="xs muted">${b.p.name} · ${b.age}</div></div>${aav(A[b.a],'sm')}</a>`).join(''):'<div class="empty">Nothing needs attention right now.</div>'}</div>
+   <div class="tabpane list" data-group="act" data-pane="live" id="liveFeed" hidden>${LIVE.slice(0,4).map(e=>feedItem(e)).join('')}</div>
+  </div>
+ </div></div>`;
+};
+V.orchestrate=()=>{
+ const cur=CHAT_ID&&S.hist.find(h=>h.id===CHAT_ID), u=(CHATS.main||[]).find(m=>m.u);
+ return `<div class="page orch" style="padding-top:20px;padding-bottom:20px">
+ <div class="chat-top"><div class="ct-t ell">${cur?esc(cur.title):u?esc(u.u):'New chat'}</div><span class="spacer"></span>
+  <div class="hist-wrap"><button type="button" class="btn sm" data-histtoggle aria-expanded="false">${ic('history','width="14" height="14"')}History${S.hist.length?`<span class="hn">${S.hist.length}</span>`:''}</button><div class="notif hist hidden" id="hist">${histHTML()}</div></div>
+  <button type="button" class="btn sm dark" data-newchat>${ic('plus','width="14" height="14"')}New chat</button>
+ </div>${chatHTML('main')}</div>`;
+};
+
+V.patients=(id,q)=>{
+ if(id&&PT[id]) return patientDetail(PT[id]);
+ const st=q.get('stage');
+ const list=PATIENTS.filter(p=>st==null||st===''||p.stage==st);
+ const risk=q.get('risk'); const pg=Math.max(1,+q.get('p')||1);
+ const list2=list.filter(p=>!risk||(risk==='high'?p.risk==='High':risk==='ready'?p.ready>=85:p.los>p.exp));
+ const pill=(k,l,n,cls)=>`<a class="fpill ${risk===k?'on':''}" href="#/patients?${st!=null&&st!==''?'stage='+st+'&':''}${risk===k?'':'risk='+k}"><span class="dot ${cls}"></span>${l}<b class="num">${n}</b></a>`;
+ return `<div class="page wide"><div class="ph"><div><h1>Patients</h1><p>Every active inpatient, where they are in the journey, and what's holding them back.</p></div><span class="spacer"></span>
+  <label class="searchbox">${ic('search')}<input id="psearch" placeholder="Search name, bed or diagnosis" aria-label="Search patients"></label></div>
+ <div class="tabs"><a href="#/patients${risk?'?risk='+risk:''}" class="${st==null||st===''?'on':''}">All <span class="n">${PATIENTS.length}</span></a>${STAGES.map((s,i)=>`<a href="#/patients?stage=${i}${risk?'&risk='+risk:''}" class="${st==i?'on':''}">${s} <span class="n">${PATIENTS.filter(p=>p.stage===i).length}</span></a>`).join('')}</div>
+ <div class="pills">${pill('high','High risk',list.filter(p=>p.risk==='High').length,'risk')}${pill('ready','Ready to go',list.filter(p=>p.ready>=85).length,'ok')}${pill('over','Over expected stay',list.filter(p=>p.los>p.exp).length,'warn')}</div>
+ <div class="box scroll"><table><thead><tr><th>Patient</th><th class="hide-m">Bed</th><th>Stage</th><th class="hide-m">Length of stay</th><th>Readiness</th><th class="hide-m">Working on it</th><th class="hide-m">Target</th></tr></thead><tbody id="ptbody">
+ ${list2.map((p,ix)=>`<tr class="click" ${Math.floor(ix/PER)+1===pg?'data-onpage="1"':'hidden'} data-s="${esc((p.name+' '+p.bed+' '+p.dx).toLowerCase())}" onclick="go('#/patients/${p.id}')"><td><div class="row">${pav(p)}<div><div style="font-weight:500">${p.name}</div><div class="xs muted">${p.age}${p.sex} · ${p.dx}</div></div></div></td><td class="num small hide-m">${p.bed}</td><td class="small">${STAGES[p.stage]}</td>
+  <td class="hide-m"><div class="row" style="gap:8px"><div class="bar" style="width:64px"><i style="width:${Math.min(100,p.los/p.exp*100)}%;background:${p.los>p.exp?'var(--risk)':'var(--ink)'}"></i></div><span class="num xs ${p.los>p.exp?'':'muted'}" style="${p.los>p.exp?'color:var(--risk)':''}">${p.los}/${p.exp}d</span></div></td>
+  <td><div class="row" style="gap:8px"><div class="bar"><i class="${p.ready>=85?'ok':''}" style="width:${p.ready}%"></i></div><span class="num xs">${p.ready}%</span></div></td>
+  <td class="hide-m">${chip(p.bar.length?p.bar[0][1]:'progression').replace('<a','<span').replace('</a>','</span>')}</td><td class="small hide-m">${p.target}</td></tr>`).join('')||`<tr><td colspan="7"><div class="empty">No patients match these filters. <a href="#/patients" style="text-decoration:underline">Clear filters</a></div></td></tr>`}
+ </tbody></table><div class="empty hidden" id="pnone">No patients match your search.</div>${pager(list2.length,pg,n=>'#/patients?'+new URLSearchParams({...Object.fromEntries(q),p:n}).toString())}</div></div>`;
+};
+function patientDetail(p){
+ const checks=[['Physician confirms clinical stability',p.ready>=85],['Results finalized',!p.bar.some(b=>/read|result|report|test/i.test(b[0]))&&p.stage>=2],['Authorization in place',!p.bar.some(b=>b[1]==='auth')&&p.stage>=2],['Medications reconciled',p.stage>=3&&!p.bar.some(b=>/med/i.test(b[0]))],['Destination confirmed',!p.bar.some(b=>b[1]==='placement')&&p.stage>=2],['Transport and follow-up arranged',p.stage>=4&&!p.bar.some(b=>b[1]==='transition')]];
+ const q=encodeURIComponent(`What is blocking ${p.name}?`);
+ const team=['admission','progression',...p.bar.map(b=>b[1]),...(p.stage>=2?['discharge']:[]),...(p.stage>=3?['transition']:[])].filter((v,i,s)=>s.indexOf(v)===i);
+ const tl=[
+  ['admission',`Admitted to ${p.bed}. Predicted a ${p.exp}-day stay, ${p.risk.toLowerCase()} risk`,'Day 0 · 07:40'],
+  ['progression',`Care pathway attached for ${p.dx.toLowerCase()}`,'Day 0 · 08:05'],
+  ...(p.stage>=1?[['rounds','Discussed at rounds; 3 decisions captured as tasks','Day 1 · 09:30']]:[]),
+  ...(p.stage>=2?[['discharge',`Discharge readiness reached ${Math.max(50,p.ready-20)}%`,'Day '+Math.floor(p.los)+' · 08:15']]:[]),
+  ...p.bar.map(b=>[b[1],`Working on: ${b[0].toLowerCase()} (waiting ${b[2]})`,'Today']),
+  ['discharge',`Readiness now ${p.ready}%. Target discharge ${p.target}`,'Now']
+ ];
+ const R=26,C=2*Math.PI*R;
+ return `<div class="page wide">
+ ${backBtn('#/patients')}
+ <div class="ph" style="margin-top:14px;align-items:center"><div class="row" style="gap:16px">${pav(p,'xl')}<div><h1>${p.name}</h1><p style="margin-top:4px">${p.age}${p.sex} · ${p.bed} · ${p.dx}</p><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="badge ${p.risk==='High'?'risk':p.risk==='Moderate'?'warn':'ok'}">${p.risk} risk</span><span class="badge">${p.payer}</span><span class="badge">${STAGES[p.stage]}</span></div></div></div><span class="spacer"></span>
+  <div class="row" style="gap:14px"><div class="ring" title="Discharge readiness"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#EFEEEA" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="${p.ready>=85?'#22A45D':'#15171C'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*p.ready/100} ${C}" transform="rotate(-90 32 32)"/></svg><b>${p.ready}%</b></div>
+  ${can('orchestrate')?`<a class="btn dark" href="#/orchestrate?q=${q}&ctx=${p.id}">${ic('spark')}Ask about ${p.name.split(' ')[0]}</a>`:''}</div></div>
+ <section class="stats"><div><span>Length of stay</span><b>${p.los}<small>d</small></b><em style="color:${p.los>p.exp?'var(--risk)':'var(--muted)'}">expected ${p.exp}d</em></div><div><span>Open barriers</span><b>${p.bar.length}</b><em style="color:var(--muted)">${p.bar.length?'oldest '+p.bar[0][2]:'none'}</em></div><div><span>Target discharge</span><b style="font-family:var(--sans);font-weight:600;font-size:22px">${p.target}</b></div><div><span>Going to</span><b style="font-family:var(--sans);font-weight:600;font-size:19px">${p.dest}</b></div></section>
+ <div class="tabs" role="tablist"><button class="on" data-tab="ov">Overview</button><button data-tab="tl">Timeline <span class="n">${tl.length}</span></button><button data-tab="tm">Teammates <span class="n">${team.length}</span></button></div>
+ <div class="tabpane" data-pane="tl" hidden><div class="tl">${tl.map((x,i)=>`<div class="tl-i ${i===tl.length-1?'now':''}"><div class="row" style="gap:8px">${chip(x[0])}<span class="xs muted num">${x[2]}</span></div><div style="margin-top:6px">${x[1]}</div></div>`).join('')}</div></div>
+ <div class="tabpane" data-pane="tm" hidden><div class="list box">${team.map(a=>`<div>${aav(A[a])}<div style="flex:1;min-width:0"><div style="font-weight:500">${A[a].nick} <span class="muted" style="font-weight:400">· ${A[a].role}</span></div><div class="small muted" style="margin-top:2px">${SAY[a](p).replace(/<[^>]+>/g,'')}</div></div>${canAgent(a)?`<a class="btn sm" href="#/teammates/${a}?ctx=${p.id}">Ask</a>`:''}</div>`).join('')}</div></div>
+ <div class="tabpane" data-pane="ov">
+ <section><h2>Journey</h2><div class="journey">${STAGES.map((s,i)=>`<div class="${i<p.stage?'done':i===p.stage?'cur':''}"><i></i><span>${s}</span></div>`).join('')}</div></section>
+ <div class="split" style="grid-template-columns:1fr 1fr">
+  <section><h2>Open barriers</h2><div class="box list">${p.bar.length?p.bar.map((b,i)=>`<a class="li" href="#/barriers/${b[3]}"><div style="flex:1"><div style="font-weight:500">${b[0]}</div><div class="xs muted">Waiting ${b[2]}</div></div>${chip(b[1]).replace('<a','<span').replace('</a>','</span>')}</a>`).join(''):'<div class="muted small">No open barriers.</div>'}</div></section>
+  <section><h2>Discharge checklist</h2><div class="box list">${checks.map(c=>`<div><span style="width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;${c[1]?'background:var(--ink);color:#fff':'border:1.5px solid #D4D4D4'}">${c[1]?ic('check','width="11" height="11" stroke-width="3"'):''}</span><span class="${c[1]?'':'muted'}">${c[0]}</span></div>`).join('')}</div></section>
+ </div>
+ </div></div>`;
+}
+
+function stageItems(i,p){
+ const has=re=>p.bar.some(b=>re.test(b[0]));
+ const done=x=>[x[0],x[1],x[2]];
+ return [
+  [['Risk assessed',`${p.risk} risk`,true],['Predicted length of stay',`${p.exp} days`,true],['Insurance verified',p.payer,true],['Level of care reviewed',has(/observation/i)?'Waiting on UR decision':'Inpatient confirmed',!has(/observation/i)],['Discharge plan started',`Going ${p.dest.toLowerCase()}`,true]],
+  [['Care pathway attached',p.dx,true],['Day of stay',`${p.los} of ${p.exp} expected`,p.los<=p.exp],['Lab results',has(/INR|lab|result/i)?'Pending':'Posted',!has(/INR|lab|result/i)],['Imaging',has(/CT|echo|scan/i)?'Read pending':'Complete',!has(/CT|echo|scan/i)],['Therapy evaluation',has(/therapy/i)?'Note missing':'Done or not needed',!has(/therapy/i)]],
+  [['Physician review','Clinical stability',p.ready>=85],['Reports finalized',has(/report|echo|test/i)?'Pending':'All final',!has(/report|echo|test/i)],['Authorization',has(/authoriz/i)?'Pending with '+p.payer:'Not needed or approved',!has(/authoriz/i)],['Destination',p.dest,!p.bar.some(b=>b[1]==='placement')],['Readiness score',p.ready+'%',p.ready>=85]],
+  [['Physician discharge order','Signed',p.ready>=90&&!has(/physician/i)],['Discharge summary','Drafted by Drew for review',true],['Medications',has(/med/i)?'Reconciliation pending':'Reconciled, sent to pharmacy',!has(/med/i)],['Patient education','Teach-back with nurse',p.stage>=3],['Billing','Charges cleared',p.stage>=4||p.ready>=95]],
+  [['Destination',p.dest,true],['Follow-up appointment','Primary care within 7 days',true],['Transport',has(/transport/i)?'Not booked yet':'Booked',!has(/transport/i)],['Equipment',/oxygen/i.test(p.dest)?'Oxygen delivery':'Not needed',true],['Handoff packet',p.dest==='Home'?'Sent to primary care':'Sent to '+p.dest.toLowerCase()+' team',!has(/transport/i)]]
+ ][i];
+}
+function stagePreview(i,p){
+ const s=STAGE_INFO[i], items=stageItems(i,p), left=items.filter(x=>!x[2]).length;
+ return `<div class="page">${backBtn('#/stage/'+STAGE_SLUG[i])}
+ <div class="ph" style="margin-top:12px"><div><div class="xs muted" style="margin-bottom:4px">${STAGES[i]} preview</div><h1>${p.name}</h1><p>${p.age}${p.sex} · ${p.bed} · ${p.dx}</p></div><span class="spacer"></span><span class="badge ${left?'warn':'ok'}">${left?left+' item'+(left>1?'s':'')+' left':'Complete'}</span></div>
+ <section><h2>${STAGES[i]}</h2><div class="box list">${items.map(x=>`<div><span style="width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;${x[2]?'background:var(--ink);color:#fff':'border:1.5px solid #D4D4D4'}">${x[2]?ic('check','width="11" height="11" stroke-width="3"'):''}</span><div style="flex:1"><div style="font-weight:500">${x[0]}</div><div class="xs muted">${x[1]}</div></div></div>`).join('')}</div></section>
+ ${p.bar.length?`<section><h2>Holding this up</h2><div class="box list">${p.bar.map((b,j)=>`<a class="li" href="#/barriers/${b[3]}"><div style="flex:1"><div style="font-weight:500">${b[0]}</div><div class="xs muted">Waiting ${b[2]}</div></div>${chip(b[1]).replace('<a','<span').replace('</a>','</span>')}</a>`).join('')}</div></section>`:''}
+ <div class="row" style="gap:8px;flex-wrap:wrap"><span class="small muted">Teammates on this stage</span>${s.a.map(x=>chip(x,p.id)).join('')}<span class="spacer"></span>${can('orchestrate')?`<a class="btn dark" href="#/orchestrate?q=${encodeURIComponent('What is left for '+p.name+'?')}&ctx=${p.id}">${ic('spark')}Ask what's left</a>`:''}<a class="btn" href="#/patients/${p.id}">Full patient record</a></div>
+ <p class="xs muted" style="margin-top:14px">Clinical decisions, orders and discharge sign-off stay with the treating physician.</p></div>`;
+}
+V.stage=(slug,q,pid)=>{
+ const i=Math.max(0,STAGE_SLUG.indexOf(slug)), s=STAGE_INFO[i];
+ if(pid&&PT[pid]) return stagePreview(i,PT[pid]);
+ const list=PATIENTS.filter(p=>p.stage===i);
+ return `<div class="page">${backBtn('#/overview')}
+ <div class="ph" style="margin-top:12px"><div><div class="xs muted" style="margin-bottom:4px">Step ${i+1} of 5</div><h1>${STAGES[i]}</h1><p>${s.d}</p></div><span class="spacer"></span><div class="row" style="gap:6px">${s.a.map(chip).join('')}</div></div>
+ <section><div class="journey">${STAGES.map((x,j)=>`<div class="${j<i?'done':j===i?'cur':''}"><i></i><a href="#/stage/${STAGE_SLUG[j]}"><span>${x}</span></a></div>`).join('')}</div></section>
+ <div class="box scroll"><table><thead><tr><th>Patient</th><th class="hide-m">Bed</th><th>${s.col[0]}</th><th>${s.col[1]}</th></tr></thead><tbody>
+ ${list.length?list.map(p=>{const v=s.v(p);return `<tr class="click" onclick="go('#/stage/${slug}/${p.id}')"><td><div class="row">${riskDot(p.risk)}<div><div style="font-weight:500">${p.name}</div><div class="xs muted">${p.dx}</div></div></div></td><td class="num small hide-m">${p.bed}</td><td class="small">${v[0]}</td><td class="small ${p.bar.length?'':'muted'}">${v[1]}</td></tr>`}).join(''):`<tr><td colspan="4" class="muted">No patients in this stage right now.</td></tr>`}
+ </tbody></table></div></div>`;
+};
+
+let BSEL=new Set();
+const sevBadge=s=>`<span class="badge ${s==='High'?'risk':s==='Medium'?'warn':''}">${s}</span>`;
+const slaBadge=b=>{ if(b.status==='resolved') return '<span class="badge ok">Resolved</span>'; const l=slaLeft(b); return l<0?`<span class="badge risk">${fmtAge(-l)} over SLA</span>`:`<span class="badge">${fmtAge(l)} left</span>`; };
+const staff=()=>S.users.filter(u=>u.active);
+V.barriers=(id,q)=>{
+ if(id){ const b=bById(id); return b?barrierDetail(b):`<div class="page">${backBtn('#/barriers')}<div class="empty" style="margin-top:24px">This barrier no longer exists.</div></div>`; }
+ const st=q.get('s')||'open', cat=q.get('cat')||'All', sort=q.get('sort')||'wait', pg=Math.max(1,+q.get('p')||1);
+ const act=BARRIERS.filter(b=>b.status!=='resolved');
+ const counts={open:act.length,overdue:act.filter(overdue).length,escalated:act.filter(b=>b.status==='escalated').length,resolved:BARRIERS.filter(b=>b.status==='resolved').length};
+ let list=st==='resolved'?BARRIERS.filter(b=>b.status==='resolved'):st==='overdue'?act.filter(overdue):st==='escalated'?act.filter(b=>b.status==='escalated'):act;
+ if(cat!=='All') list=list.filter(b=>b.cat===cat);
+ const sevRank={High:0,Medium:1,Low:2};
+ list=[...list].sort(sort==='sev'?(x,y)=>sevRank[x.sev]-sevRank[y.sev]||y.mins-x.mins:sort==='sla'?(x,y)=>slaLeft(x)-slaLeft(y):(x,y)=>y.mins-x.mins);
+ const href=o=>'#/barriers?'+new URLSearchParams(Object.fromEntries(Object.entries({s:st,cat,sort,...o}).filter(([k,v])=>v&&!(k==='s'&&v==='open')&&!(k==='cat'&&v==='All')&&!(k==='sort'&&v==='wait')&&!(k==='p'&&v==1)))).toString();
+ const tab=(k,l)=>`<a href="${href({s:k,p:1})}" class="${st===k?'on':''}">${l} <span class="n">${counts[k]}</span></a>`;
+ const res=st==='resolved', canAct=can('resolve');
+ BSEL=new Set([...BSEL].filter(x=>list.some(b=>b.id===x)));
+ return `<div class="page wide"><div class="ph"><div><h1>Barriers</h1><p>Avoidable delays found by Chase and the team. Assign them, follow up, escalate and resolve.</p></div><span class="spacer"></span>${canAct?`<button class="btn dark" data-breport>${ic('plus')}Report barrier</button>`:''}</div>
+ <div class="tabs">${tab('open','Open')}${tab('overdue','Past SLA')}${tab('escalated','Escalated')}${tab('resolved','Resolved')}</div>
+ <div class="filters">
+  <label class="searchbox">${ic('search')}<input id="bsearch" placeholder="Search barrier, patient or bed" aria-label="Search barriers"></label>
+  <select class="mini" data-bfilter="cat" aria-label="Category">${['All','Clinical','Operational','Administrative'].map(c=>`<option value="${c}" ${c===cat?'selected':''}>${c==='All'?'All categories':c}</option>`).join('')}</select>
+  <select class="mini" data-bfilter="sort" aria-label="Sort">${[['wait','Longest waiting'],['sev','Severity'],['sla','Closest to SLA']].map(o=>`<option value="${o[0]}" ${o[0]===sort?'selected':''}>Sort: ${o[1]}</option>`).join('')}</select>
+  <span class="spacer"></span>
+  <div class="bulk ${BSEL.size?'':'hidden'}" id="bulk"><b id="bcount">${BSEL.size}</b> selected
+   <select class="mini" data-bulkassign aria-label="Assign selected"><option value="">Assign to…</option>${staff().map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+   <button class="btn sm dark" data-bulkresolve>Mark resolved</button><button class="btn sm link" data-bulkclear>Clear</button></div>
+ </div>
+ <div class="box"><div class="list" id="blist">${list.length?list.map((b,ix)=>{const p=PT0[b.pid];const asg=S.users.find(u=>u.id===b.assignee);return `<div class="li click brow" data-go="#/barriers/${b.id}" ${Math.floor(ix/PER)+1===pg?'data-onpage="1"':'hidden'} data-s="${esc((b.t+' '+p.name+' '+p.bed+' '+b.id).toLowerCase())}">
+   ${canAct&&!res?`<input type="checkbox" class="cb" data-bsel="${b.id}" ${BSEL.has(b.id)?'checked':''} aria-label="Select ${esc(b.t)}">`:''}
+   ${pav(p)}<div style="flex:1;min-width:0"><div style="font-weight:500" class="ell">${b.t}</div><div class="xs muted ell"><span class="num">${b.id}</span> · ${p.name} · ${p.bed} · ${b.cat} · ${res?'resolved by '+esc(b.resolvedBy||'team'):'waiting '+fmtAge(b.mins)}</div></div>
+   ${res?`<span class="xs muted hide-m ell" style="max-width:220px">${esc(b.resolution||'')}</span>${canAct?`<button class="btn sm" data-breopen="${b.id}">Reopen</button>`:''}`:`${b.status==='escalated'?'<span class="badge acc hide-m">Escalated</span>':''}<span class="hide-m">${sevBadge(b.sev)}</span>${slaBadge(b)}<span class="hide-m" title="${asg?'Assigned to '+esc(asg.name):'Unassigned'}">${asg?uav(asg.name,'sm'):'<span class="av sm" style="background:transparent;border:1.5px dashed #CFCEC8;color:#A5A8AE">?</span>'}</span>${aav(A[b.a],'sm')}`}
+  </div>`}).join(''):`<div class="empty">${res?'No resolved barriers yet.':st==='open'?'No open barriers. Nice work.':'Nothing here right now.'}</div>`}</div>
+ <div class="empty hidden" id="bnone">No barriers match your search.</div>
+ ${pager(list.length,pg,n=>href({p:n}))}</div></div>`;
+};
+function barrierDetail(b){
+ const a=A[b.a], p=PT0[b.pid], res=b.status==='resolved', canAct=can('resolve');
+ const asg=S.users.find(u=>u.id===b.assignee);
+ const pct=Math.min(100,b.mins/SLA[b.cat]*100);
+ const evIc={detect:'search',route:'arrow',follow:'send',note:'chat',assign:'users',reassign:'users',sev:'up',escalate:'up',approve:'check',decline:'back',resolve:'check',reopen:'back'};
+ return `<div class="page wide">
+ ${backBtn('#/barriers')}
+ <div class="ph" style="margin-top:10px;align-items:center"><div style="min-width:0"><div class="eyebrow"><span class="num">${b.id}</span> · ${b.cat} barrier</div><h1>${b.t}</h1>
+  <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${res?'<span class="badge ok">Resolved</span>':b.status==='escalated'?'<span class="badge acc">Escalated</span>':'<span class="badge">Open</span>'}${sevBadge(b.sev)}${res?'':slaBadge(b)}</div></div><span class="spacer"></span>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${res?(canAct?`<button class="btn dark" data-breopen="${b.id}">Reopen barrier</button>`:''):canAct?`${b.followed?'':`<button class="btn" data-bfollow="${b.id}">${ic('send')}Send follow-up</button>`}${b.status==='escalated'?'':`<button class="btn" data-bescalate="${b.id}">${ic('up')}Escalate</button>`}<button class="btn dark" data-bresolve="${b.id}">${ic('check')}Mark resolved</button>`:'<span class="small muted">Your role can view this barrier but not act on it.</span>'}</div></div>
+ ${res?`<div class="note" style="margin-bottom:16px;background:var(--ok-soft);border-color:#CFE8D8;color:var(--ok)"><b>Resolved</b> by ${esc(b.resolvedBy||'the team')} at ${b.resolvedAt||''}${b.resolution?': '+esc(b.resolution):''}</div>`:''}
+ <div class="bgrid">
+  <div class="box card"><div class="card-h"><div><h3>Activity</h3><p>Everything that has happened on this barrier</p></div></div>
+   <div class="card-b"><div class="tl btl">${[...b.events].reverse().map((e,i)=>`<div class="tl-i ${i===0&&!res?'now':''}"><div class="row" style="gap:8px">${e.a?aav(A[e.a],'sm'):e.by?uav(e.by,'sm'):''}<span style="font-weight:500">${esc(e.txt)}</span></div><div class="xs muted" style="margin-top:3px">${e.by?esc(e.by)+' · ':''}${e.at?e.at:fmtAge(e.ago)+' ago'}</div></div>`).join('')}</div>
+   ${res||!canAct?'':`<form class="noteform" data-bnote="${b.id}"><textarea class="inp" rows="2" placeholder="Add a note for the team…" aria-label="Note" required></textarea><button class="btn sm dark">Add note</button></form>`}</div></div>
+  <div style="display:grid;gap:12px;align-content:start">
+   <div class="box card-b dl2">
+    <div><span>Patient</span><a href="#/patients/${p.id}" class="row" style="gap:8px">${pav(p,'sm')}<b>${p.name}</b><span class="xs muted">${p.bed}</span></a></div>
+    <div><span>Target discharge</span><b>${p.target}</b></div>
+    <div><span>Waiting</span><b class="num">${fmtAge(b.mins)}</b></div>
+    <div><span>SLA (${fmtAge(SLA[b.cat])})</span><div style="flex:1"><div class="bar" style="width:100%"><i style="width:${pct}%;background:${pct>=100?'var(--risk)':pct>70?'#E39A1B':'var(--ink)'}"></i></div></div></div>
+    <div><span>Severity</span>${canAct&&!res?`<select class="mini" data-bsev="${b.id}">${SEVS.map(s=>`<option ${s===b.sev?'selected':''}>${s}</option>`).join('')}</select>`:sevBadge(b.sev)}</div>
+    <div><span>Teammate</span>${canAct&&!res?`<select class="mini" data-bagent="${b.id}">${AGENTS.map(x=>`<option value="${x.id}" ${x.id===b.a?'selected':''}>${x.nick} · ${x.role.replace(' Agent','')}</option>`).join('')}</select>`:chip(b.a)}</div>
+    <div><span>Assigned to</span>${canAct&&!res?`<select class="mini" data-bassign="${b.id}"><option value="">Unassigned</option>${staff().map(u=>`<option value="${u.id}" ${u.id===b.assignee?'selected':''}>${esc(u.name)} · ${u.role}</option>`).join('')}</select>`:(asg?esc(asg.name):'<span class="muted">Unassigned</span>')}</div>
+   </div>
+   <div class="row" style="gap:8px;flex-wrap:wrap">${canAgent(b.a)&&can('teammates')?`<a class="btn" href="#/teammates/${b.a}?ctx=${b.id}">${aav(a,'sm')}Ask ${a.nick}</a>`:''}<a class="btn" href="#/patients/${p.id}">Open patient</a>${can('orchestrate')?`<a class="btn link" href="#/orchestrate?q=${encodeURIComponent('What is blocking '+p.name+'?')}&ctx=${b.id}">Ask Ares</a>`:''}</div>
+  </div>
+ </div></div>`;
+}
+V.teammates=(id,q)=>{
+ return teammateDetail(A[id]||A.admission);
+ return `<div class="page"><div class="ph"><div><h1>AI teammates</h1><p>Eleven specialists, each owning one part of the patient journey. Open one to see what it does and ask it directly.</p></div></div>
+ <div class="grid3">${AGENTS.map(a=>{const s=S.settings.agents[a.id];return `<a class="box tm" href="#/teammates/${a.id}">
+  <div class="row">${aav(a)}<div style="flex:1;min-width:0"><h3>${a.nick}</h3><div class="xs muted">${a.role}</div></div><span class="dot ${s.on?'ok':''}" title="${s.on?'Active':'Paused'}"></span></div>
+  <div class="small muted">${a.desc}</div>
+  <div class="xs" style="color:var(--ink-2);border-top:1px solid var(--line);padding-top:10px;margin-top:auto">${ACTIVITY[a.id][0][1]}</div></a>`}).join('')}</div></div>`;
+};
+function teammateDetail(a){
+ const s=S.settings.agents[a.id];
+ return `<div class="page wide">
+ ${backBtn('#/overview')}
+ <div class="row" style="margin:12px 0 20px;gap:16px;flex-wrap:wrap">${aav(a,'lg')}<div><h1 style="margin:0;font-size:26px;letter-spacing:-.035em">${a.nick}</h1><div class="muted">${a.role} · ${a.desc}</div></div><span class="spacer"></span><span class="badge ${s.on?'ok':''}">${s.on?'Active':'Paused'}</span>
+  ${can('settings')?`<select class="mini" data-amode="${a.id}" aria-label="Autonomy">${['Suggest only','Act with approval','Act and notify'].map(m=>`<option ${s.mode===m?'selected':''}>${m}</option>`).join('')}</select><button class="btn sm" data-pause="${a.id}">${s.on?'Pause':'Resume'}</button>`:`<span class="badge">${s.mode}</span>`}</div>
+ <section class="stats kpis">
+  <div><span>Tasks today</span><b>${AG_STATS[a.id][0]}</b><span class="delta">${ic('up','width="11" height="11" stroke-width="2.4"')}${Math.round(AG_STATS[a.id][0]*.12)} vs. yesterday</span>${spark(series(a.id),a.color)}</div>
+  <div><span>Resolved without escalation</span><b>${AG_STATS[a.id][1]}<small>%</small></b><span class="delta">steady</span>${spark(series(a.id+'r',10,90,8),'#14804A')}</div>
+  <div><span>Staff hours saved</span><b>${AG_STATS[a.id][2]}<small>h</small></b><span class="delta">this week</span>${spark(series(a.id+'h'),'#15171C')}</div>
+  <div><span>Patients in scope</span><b>${PATIENTS.filter(p=>p.bar.some(b=>b[1]===a.id)).length||PATIENTS.length}</b><span class="delta" style="background:var(--sunk);color:var(--muted)">right now</span></div>
+ </section>
+ <div class="split">
+  <div>
+   <div class="tabs" data-group="tm"><button class="on" data-tab="about">What ${a.nick} does</button><button data-tab="act">Recent activity <span class="n">${ACTIVITY[a.id].length}</span></button></div>
+   <div class="tabpane" data-group="tm" data-pane="about">
+    <ul class="plain">${a.does.map(d=>`<li>${d}</li>`).join('')}</ul>
+    <div class="kv"><span>Works with</span><div class="row" style="flex-wrap:wrap;gap:6px">${a.works.map(chip).join('')}</div></div>
+    <div class="kv"><span>Connected to</span><div class="row" style="flex-wrap:wrap;gap:6px">${a.sys.map(x=>`<span class="badge">${x}</span>`).join('')}</div></div>
+    <p class="note" style="margin-top:14px">${a.nick} can ${s.mode==='Suggest only'?'suggest actions only':s.mode==='Act with approval'?'act once a person approves':'act and notify the team'}. Clinical decisions stay with physicians.</p>
+   </div>
+   <div class="tabpane" data-group="tm" data-pane="act" hidden><div class="box list">${ACTIVITY[a.id].slice(0,6).map(x=>`<div><span class="num xs muted" style="width:62px;flex:none">${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div></div>
+  </div>
+  <div class="box" style="padding:16px">${chatHTML('agent-'+a.id,{agent:a.id,embedded:true})}</div>
+ </div></div>`;
+}
+
+V.approvals=()=>`<div class="page"><div class="ph"><div><h1>Approvals</h1><p>Actions your AI teammates prepared that need a person to say yes.</p></div></div>
+ <div class="box list">${S.approvals.length?S.approvals.map(x=>`<div>${aav(A[x.a])}<div style="flex:1;min-width:0"><div style="font-weight:500">${x.t}</div><div class="xs muted">${x.d} · ${A[x.a].nick}</div></div><button class="btn sm" data-decline="${x.id}">Decline</button><button class="btn sm dark" data-accept="${x.id}">Approve</button></div>`).join(''):'<div class="muted">You’re all caught up.</div>'}</div></div>`;
+
+V.users=()=>`<div class="page"><div class="ph"><div><h1>Users</h1><p>People who can sign in, and the role that decides what they see.</p></div><span class="spacer"></span><button class="btn dark" data-invite>${ic('plus')}Invite user</button></div>
+ <div class="box scroll"><table><thead><tr><th>Name</th><th>Role</th><th class="hide-m">Last active</th><th>Status</th><th></th></tr></thead><tbody>
+ ${S.users.map(u=>`<tr><td><div class="row">${uav(u.name)}<div><div style="font-weight:500">${u.name}${u.id===S.me?' <span class="xs muted">(you)</span>':''}</div><div class="xs muted">${u.email}</div></div></div></td>
+  <td><select class="mini" data-urole="${u.id}" ${u.id===S.me||(isSuper(u)&&!isSuper(me()))?'disabled':''}>${S.roles.filter(r=>r.name!=='Super Admin'||isSuper(me())||isSuper(u)).map(r=>`<option ${r.name===u.role?'selected':''}>${r.name}</option>`).join('')}</select></td>
+  <td class="small muted hide-m">${u.last}</td>
+  <td><span class="badge ${u.active?'ok':''}">${u.active?'Active':u.last==='Invited'?'Invited':'Inactive'}</span></td>
+  <td style="text-align:right">${u.id===S.me||(isSuper(u)&&!isSuper(me()))?'':`<button class="btn link small" data-utoggle="${u.id}">${u.active?'Deactivate':'Activate'}</button>`}</td></tr>`).join('')}
+ </tbody></table></div></div>`;
+
+let ROLE_TAB='perm';
+const PERM_GROUPS=[['Workspace','What this role can see',['overview','patients','orchestrate','teammates']],['Actions','What this role can do',['approvals','resolve']],['Administration','Platform management',['users','roles','settings']]];
+const PERM_DESC={overview:'Hospital overview, charts and live activity',patients:'Patient list, stages, barriers and previews',orchestrate:'Chat with Ares and route work to teammates',teammates:'Open each AI teammate and ask it questions',approvals:'Approve or decline actions agents prepared',resolve:'Mark barriers resolved and escalate delays',users:'Invite, deactivate and change user roles',roles:'Create roles and set their permissions',settings:'Hospital settings, guardrails and integrations'};
+V.roles=(id)=>{
+ const r=S.roles.find(x=>x.name===decodeURIComponent(id||''))||S.roles[0];
+ const users=S.users.filter(u=>u.role===r.name);
+ const locked=!!r.locked;
+ return `<div class="page wide"><div class="ph"><div><h1>Roles</h1><p>Pick a role, then choose exactly what people with that role can see and do.</p></div><span class="spacer"></span><button class="btn dark" data-addrole>${ic('plus')}New role</button></div>
+ <div class="roles">
+  <div class="box list rlist">${S.roles.map(x=>`<a class="li ${x.name===r.name?'on':''}" href="#/roles/${encodeURIComponent(x.name)}"><span class="av" style="${x.locked?'background:var(--brand);color:#fff':''}">${ic('key','width="13" height="13"')}</span><div style="flex:1;min-width:0"><div style="font-weight:500">${esc(x.name)}</div><div class="xs muted">${S.users.filter(u=>u.role===x.name).length} users · ${x.locked?'all':x.perms.length} permissions</div></div>${ic('arrow','width="14" height="14" style="color:#A5A8AE"')}</a>`).join('')}</div>
+  <div>
+   <div class="box" style="padding:16px 18px;margin-bottom:14px">
+    <div class="rgrid">
+     <div class="field" style="margin-bottom:0"><label for="rName">Role name</label><input class="inp" id="rName" value="${esc(r.name)}" ${locked?'disabled':''}></div>
+     <div class="field" style="margin-bottom:0"><label for="rDesc">Description</label><input class="inp" id="rDesc" value="${esc(r.desc||'')}" placeholder="What is this role for?" ${locked?'disabled':''}></div></div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px">
+     <div class="avstack">${users.slice(0,5).map(u=>uav(u.name)).join('')}</div><span class="small muted">${users.length?users.map(u=>u.name).slice(0,3).join(', ')+(users.length>3?' and '+(users.length-3)+' more':''):'No users yet'}</span><span class="spacer"></span>
+     <button class="btn sm" data-rdup="${esc(r.name)}">Duplicate</button>
+     ${locked?'':`<button class="btn sm" data-rdel="${esc(r.name)}" style="color:var(--risk)">Delete</button><button class="btn sm dark" data-rsave="${esc(r.name)}">Save details</button>`}
+    </div>
+   </div>
+   ${locked?`<p class="note" style="margin:0 0 16px">Super Admin always has every permission and can't be changed, so the platform can never be locked out. Only a Super Admin can give someone this role.</p>`:''}
+   <div class="tabs" data-group="role"><button class="${ROLE_TAB==='perm'?'on':''}" data-tab="perm" data-rtab="perm">Permissions <span class="n">${locked?PERMS.length:r.perms.length}</span></button><button class="${ROLE_TAB==='agents'?'on':''}" data-tab="agents" data-rtab="agents">AI teammates <span class="n">${locked||!r.agents?AGENTS.length:r.agents.length}</span></button></div>
+   <div class="tabpane" data-group="role" data-pane="agents" ${ROLE_TAB==='agents'?'':'hidden'}>
+    <div class="row" style="margin-bottom:10px"><span class="small muted">People with this role can only see, open and ask the teammates switched on here.</span><span class="spacer"></span>${locked?'':`<button class="btn sm" data-ragentall="${esc(r.name)}|1">Allow all</button><button class="btn sm" data-ragentall="${esc(r.name)}|0">None</button>`}</div>
+    <div class="box list agrid">${AGENTS.map(a=>{const on=locked||!r.agents||r.agents.includes(a.id);return `<div>${aav(a)}<div style="flex:1;min-width:0"><div style="font-weight:500">${a.nick} <span class="muted" style="font-weight:400">· ${a.role.replace(' Agent','')}</span></div><div class="xs muted ell">${a.desc}</div></div><label class="tg"><input type="checkbox" data-ragent="${esc(r.name)}|${a.id}" ${on?'checked':''} ${locked?'disabled':''} aria-label="${a.nick} for ${esc(r.name)}"><span></span></label></div>`}).join('')}</div>
+   </div>
+   <div class="tabpane" data-group="role" data-pane="perm" ${ROLE_TAB==='perm'?'':'hidden'}>
+   ${PERM_GROUPS.map(g=>`<section style="margin-bottom:12px"><h2>${g[0]} <span style="color:var(--faint);font-weight:400">· ${g[1]}</span></h2><div class="box list agrid">${g[2].map(k=>{const on=locked||r.perms.includes(k);return `<div><div style="flex:1;min-width:0"><div style="font-weight:500">${(PERMS.find(p=>p[0]===k)||[k,k])[1]}</div><div class="xs muted">${PERM_DESC[k]}</div></div><label class="tg"><input type="checkbox" data-rperm="${esc(r.name)}|${k}" ${on?'checked':''} ${locked?'disabled':''} aria-label="${esc((PERMS.find(p=>p[0]===k)||[k,k])[1])}"><span></span></label></div>`}).join('')}</div></section>`).join('')}
+   </div>
+  </div>
+ </div></div>`;
+};
+let SET_TAB='general';
+V.settings=()=>{const st=S.settings;const T=(k,l)=>`<button class="${SET_TAB===k?'on':''}" data-tab="${k}" data-stab="${k}">${l}</button>`;const H=k=>SET_TAB===k?'':'hidden';return `<div class="page"><div class="ph"><div><h1>Configuration</h1><p>How Areshealth.ai runs at your hospital.</p></div><span class="spacer"></span><button class="btn dark" data-savesettings>Save changes</button></div>
+ <div class="tabs" data-group="set">${T('general','General')}${T('agents','AI teammates')}${T('guard','Guardrails')}${T('notify','Notifications')}${T('ints','Integrations')}</div>
+ <div class="tabpane" data-group="set" data-pane="general" ${H('general')}><div class="box" style="padding:18px 18px 4px;display:grid;grid-template-columns:1fr 1fr;gap:0 16px">
+  <div class="field"><label for="sHosp">Hospital name</label><input class="inp" id="sHosp" value="${esc(st.hospital)}"></div>
+  <div class="field"><label for="sTz">Time zone</label><select class="inp" id="sTz">${['America/New_York','America/Chicago','America/Denver','America/Los_Angeles','Europe/London','Asia/Kolkata'].map(z=>`<option ${z===st.timezone?'selected':''}>${z}</option>`).join('')}</select></div>
+ </div></div>
+ <div class="tabpane" data-group="set" data-pane="agents" ${H('agents')}><div class="box list agrid">${AGENTS.map(a=>`<div>${aav(a)}<div style="flex:1;min-width:0"><div style="font-weight:500">${a.nick}</div><div class="xs muted">${a.role}</div></div>
+  <select class="mini" data-amode="${a.id}">${['Suggest only','Act with approval','Act and notify'].map(m=>`<option ${st.agents[a.id].mode===m?'selected':''}>${m}</option>`).join('')}</select>
+  <label class="tg"><input type="checkbox" data-aon="${a.id}" ${st.agents[a.id].on?'checked':''} aria-label="${a.nick} active"><span></span></label></div>`).join('')}</div></div>
+ <div class="tabpane" data-group="set" data-pane="guard" ${H('guard')}><div class="box list">
+  ${tgRow('Agents never place orders, change treatment or sign discharges','Always on',true,'',true)}
+  ${tgRow('Require approval before messaging outside the care team','',st.guard.approveOutbound,'guard.approveOutbound')}
+  ${tgRow('Require approval before escalating to leadership','',st.guard.approveEscalation,'guard.approveEscalation')}
+  ${tgRow('Require approval before sending facility referrals','',st.guard.approveReferral,'guard.approveReferral')}
+ </div></div>
+ <div class="tabpane" data-group="set" data-pane="notify" ${H('notify')}><div class="box list">
+  ${tgRow('New approvals waiting','',st.notify.approvals,'notify.approvals')}
+  ${tgRow('Escalations on my patients','',st.notify.escalations,'notify.escalations')}
+  ${tgRow('Daily summary email','',st.notify.digest,'notify.digest')}
+ </div></div>
+ <div class="tabpane" data-group="set" data-pane="ints" ${H('ints')}><div class="box list">${Object.keys(st.ints).map(k=>tgRow(k,st.ints[k]?'Connected':'Not connected',st.ints[k],'ints.'+k)).join('')}</div></div>
+ </div>`;};
+function tgRow(l,sub,on,path,locked){return `<div><div style="flex:1"><div>${l}</div>${sub?`<div class="xs muted">${sub}</div>`:''}</div><label class="tg"><input type="checkbox" ${on?'checked':''} ${locked?'disabled':''} ${path?`data-set="${esc(path)}"`:''} aria-label="${esc(l)}"><span></span></label></div>`;}
+
+/* ================= Router ================= */
+function render(){
+ const raw=(location.hash||'').replace(/^#\/?/,'');
+ const [path,qs]=raw.split('?'); const [route,id,sub]=path.split('/'); const q=new URLSearchParams(qs||'');
+ if(!me()||!me().active){ document.title='Sign in · Areshealth.ai'; $('#root').innerHTML=V.login(); return; }
+ let r=route||'overview';
+ if(r==='login'||!V[r]) r='overview';
+ const perm=(r==='barriers'||r==='stage')?'patients':r;
+ if(!can(perm)){ r=['overview','orchestrate','patients','teammates'].find(can)||'overview'; history.replaceState(null,'','#/'+r); }
+ if(r==='teammates'&&(!A[id]||!canAgent(id))){ const f=myAgents()[0]; if(!f){ history.replaceState(null,'','#/overview'); toast('Your role has no AI teammates enabled'); return render(); } if(A[id]) toast("Your role doesn't have access to "+A[id].nick); history.replaceState(null,'','#/teammates/'+f.id); return render(); }
+ CUR={r,id:id||''};
+ if(q.get('ctx')){ const k=r==='orchestrate'?'main':r==='teammates'?'agent-'+id:null; if(k) setChatCtx(k,q.get('ctx')); }
+ $('#root').innerHTML=shell(r==='stage'?'overview':r, V[r](id,q,sub), crumbsFor(r,id,sub));
+ document.title=((NAV.find(n=>n.r===r)||{}).l||'')+' · Areshealth.ai';
+ if(r==='orchestrate'){ const m=q.get('q'); const box=$('#msgs-main'); if(box) box.scrollTop=box.scrollHeight; if(m){ history.replaceState(null,'','#/orchestrate'+(q.get('ctx')?'?ctx='+q.get('ctx'):'')); sendChat('main',m); } }
+ if(r==='teammates'&&id){ const box=$('#msgs-agent-'+id); if(box) box.scrollTop=box.scrollHeight; }
+}
+window.addEventListener('hashchange',()=>{ navDepth++; render(); });
+
+/* ================= Events ================= */
+function modal(html,onSubmit){
+ const bg=document.createElement('div'); bg.className='modal-bg'; bg.innerHTML=`<form class="modal">${html}</form>`;
+ document.body.appendChild(bg); const f=bg.querySelector('form'); f.querySelector('input')?.focus();
+ bg.addEventListener('click',e=>{ if(e.target===bg||e.target.dataset.cancel!==undefined) bg.remove(); });
+ f.onsubmit=e=>{ e.preventDefault(); if(onSubmit(new FormData(f))!==false) bg.remove(); };
+}
+document.addEventListener('click',e=>{
+ if(e.target.id==='scrim'){ $('#side').classList.remove('on'); return; }
+ { const row=e.target.closest('[data-go]'); if(row&&!e.target.closest('input,button,select,a,label')){ go(row.dataset.go); return; } }
+ if(!e.target.closest('.notif-wrap')) $('#notif')?.classList.add('hidden');
+ if(!e.target.closest('.hist-wrap')) $('#hist')?.classList.add('hidden');
+ if(e.target.closest('.notif a')){ const a=e.target.closest('.notif a'); const i=NOTIFS.findIndex(x=>a.getAttribute('href')===x.href); if(i>-1) NOTIFS.splice(i,1); }
+ const t=e.target.closest('button,[data-ask]'); if(!t) { if(!e.target.closest('.me')) $('#meMenu')?.classList.add('hidden'); return; }
+ const d=t.dataset;
+ if(d.login){ S.me=d.login; const u=me(); u.last='Now'; save(); location.hash='#/overview'; render(); }
+ else if(d.back){ if(navDepth>0){ navDepth-=2; history.back(); } else go(d.back); }
+ else if(d.bresolve){ const b=bById(d.bresolve); if(!b) return; modal(`<h3>Resolve barrier</h3><p class="muted" style="margin:-10px 0 16px">${esc(b.t)} · ${esc(PT0[b.pid].name)}</p><div class="field"><label>How was it resolved?</label><textarea class="inp" name="n" rows="3" style="height:auto;padding:10px 12px" placeholder="e.g. Radiology read posted, team notified" required></textarea></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark">Mark resolved</button></div>`,f=>{ resolveB(b,f.get('n').trim()); save(); toast('Barrier resolved · patient readiness updated'); go('#/barriers'); }); }
+ else if(d.bescalate){ const b=bById(d.bescalate); if(!b||b.status==='escalated') return; const to=S.users.filter(u=>u.active&&['Physician','Admin','Super Admin','Case Manager'].includes(u.role)); modal(`<h3>Escalate barrier</h3><p class="muted" style="margin:-10px 0 16px">${esc(b.t)} · waiting ${fmtAge(b.mins)}</p><div class="field"><label>Escalate to</label><select class="inp" name="u">${to.map(u=>`<option value="${u.id}">${esc(u.name)} · ${u.role}</option>`).join('')}</select></div><div class="field"><label>Reason</label><input class="inp" name="r" value="${b.mins>SLA[b.cat]?'Past SLA by '+fmtAge(b.mins-SLA[b.cat]):'Needs leadership attention'}" required></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark">Escalate</button></div>`,f=>{ const u=S.users.find(x=>x.id===f.get('u')); b.status='escalated'; b.escTo=u.name; if(S.settings.guard.approveEscalation){ S.approvals.unshift({id:'ap'+Date.now(),a:'barrier',bid:b.id,t:'Escalate to '+u.name+': '+b.t,d:PT0[b.pid].name+' · '+f.get('r')}); bEvent(b,'escalate',`Escalation to ${u.name} requested: ${f.get('r')}`); toast('Escalation sent for approval'); } else { bEvent(b,'escalate',`Escalated to ${u.name}: ${f.get('r')}`); toast('Escalated to '+u.name); } save(); render(); }); }
+ else if(d.bfollow){ const b=bById(d.bfollow); if(!b||b.followed) return; b.followed=true; bEvent(b,'follow',`${A[b.a].nick} sent a follow-up on behalf of ${me().name}`,b.a); LIVE.unshift({a:b.a,t:`Follow-up sent: ${b.t}`,time:clockNow(),href:'#/barriers/'+b.id}); save(); toast('Follow-up sent'); render(); }
+ else if(d.breopen){ const b=bById(d.breopen); if(!b) return; b.status='open'; b.followed=false; delete b.resolution; bEvent(b,'reopen','Reopened'); setReady(PT0[b.pid],-8); save(); toast('Barrier reopened'); go('#/barriers/'+b.id); }
+ else if(d.breport!==undefined){ const ps=PATIENTS; modal(`<h3>Report a barrier</h3><div class="field"><label>Patient</label><select class="inp" name="p">${ps.map(p=>`<option value="${p.id}">${p.name} · ${p.bed}</option>`).join('')}</select></div><div class="field"><label>What is holding the patient up?</label><input class="inp" name="t" required placeholder="e.g. MRI slot not booked"></div><div class="rgrid" style="grid-template-columns:1fr 1fr"><div class="field"><label>Category</label><select class="inp" name="c">${Object.keys(SLA).map(c=>`<option>${c}</option>`).join('')}</select></div><div class="field"><label>Severity</label><select class="inp" name="s">${SEVS.map(s=>`<option ${s==='Medium'?'selected':''}>${s}</option>`).join('')}</select></div></div><div class="field"><label>Teammate to work it</label><select class="inp" name="a">${AGENTS.map(x=>`<option value="${x.id}" ${x.id==='barrier'?'selected':''}>${x.nick} · ${x.role}</option>`).join('')}</select></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark">Report barrier</button></div>`,f=>{ const n=1+Math.max(...BARRIERS.map(b=>+b.id.slice(2))); const b={id:'B-'+n,pid:f.get('p'),t:f.get('t').trim(),a:f.get('a'),cat:f.get('c'),sev:f.get('s'),mins:0,status:'open',assignee:null,followed:false,events:[]}; bEvent(b,'detect',`Reported by ${me().name}`); bEvent(b,'route',`${A[b.a].nick} is working on it`,b.a); BARRIERS.push(b); setReady(PT0[b.pid],-5); save(); toast('Barrier reported'); go('#/barriers/'+b.id); }); }
+ else if(d.bulkresolve!==undefined){ const ids=[...BSEL]; if(!ids.length) return; modal(`<h3>Resolve ${ids.length} barrier${ids.length>1?'s':''}</h3><div class="field"><label>Resolution note</label><input class="inp" name="n" required value="Resolved in bulk"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark">Mark resolved</button></div>`,f=>{ ids.forEach(id=>{ const b=bById(id); if(b&&b.status!=='resolved') resolveB(b,f.get('n')); }); BSEL.clear(); save(); toast(`${ids.length} barrier${ids.length>1?'s':''} resolved`); render(); }); }
+ else if(d.bulkclear!==undefined){ BSEL.clear(); render(); }
+
+ else if(d.tmtoggle!==undefined){ const sub=t.nextElementSibling; TM_OPEN=!sub.classList.contains('open'); sub.classList.toggle('open',TM_OPEN); t.setAttribute('aria-expanded',TM_OPEN); }
+ else if(d.palette!==undefined){ openPalette(); }
+ else if(d.notif!==undefined){ $('#notif').classList.toggle('hidden'); }
+ else if(d.histtoggle!==undefined){ const h=$('#hist'); h.innerHTML=histHTML(); h.classList.toggle('hidden'); t.setAttribute('aria-expanded',String(!h.classList.contains('hidden'))); }
+ else if(d.newchat!==undefined){ if(!(CHATS.main||[]).some(m=>m.u)&&!CHAT_CTX.main){ $('.composer textarea')?.focus(); return; } newChat(); toast('New chat started'); }
+ else if(d.histopen){ openHist(d.histopen); }
+ else if(d.histdel){ const id=d.histdel; S.hist=S.hist.filter(h=>h.id!==id); if(id===CHAT_ID) CHAT_ID=null; save(); $('#hist').innerHTML=histHTML(); const n=$('.hn'); if(n){ if(S.hist.length) n.textContent=S.hist.length; else n.remove(); } toast('Chat deleted'); }
+ else if(d.readall!==undefined){ NOTIFS.length=0; $('#notif').innerHTML=notifHTML(); if(!S.approvals.length) $('.ndot')?.remove(); toast('All caught up'); }
+ else if(d.tab){ if(d.rtab) ROLE_TAB=d.rtab; if(d.stab) SET_TAB=d.stab; const g=t.closest('.tabs').dataset.group; t.closest('.tabs').querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b===t)); document.querySelectorAll(g?`.tabpane[data-group="${g}"]`:'.tabpane:not([data-group])').forEach(p=>p.hidden=p.dataset.pane!==d.tab); }
+ else if(d.pause){ const s=S.settings.agents[d.pause]; s.on=!s.on; save(); toast(`${A[d.pause].nick} ${s.on?'resumed':'paused'}`); render(); }
+ else if(d.ragentall){ const [n,v]=d.ragentall.split('|'); const r=S.roles.find(x=>x.name===n); r.agents=v==='1'?AGENTS.map(a=>a.id):[]; save(); toast(v==='1'?`${n} can use all AI teammates`:`${n} has no AI teammates`); ROLE_TAB='agents'; render(); }
+ else if(d.rsave){ const r=S.roles.find(x=>x.name===d.rsave); const n=$('#rName').value.trim(); if(!n){ toast('Role name is required'); return; } if(n!==r.name&&S.roles.some(x=>x.name.toLowerCase()===n.toLowerCase())){ toast('A role with that name already exists'); return; } S.users.forEach(u=>{ if(u.role===r.name) u.role=n; }); r.name=n; r.desc=$('#rDesc').value.trim(); save(); toast('Role saved'); history.replaceState(null,'','#/roles/'+encodeURIComponent(n)); render(); }
+ else if(d.rdel){ const n=S.users.filter(u=>u.role===d.rdel).length; if(n){ toast(`Move its ${n} user${n>1?'s':''} to another role first`); return; } modal(`<h3>Delete ${esc(d.rdel)}?</h3><p class="muted" style="margin:-8px 0 20px">This removes the role and its permissions. It can't be undone.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark" style="background:var(--risk);border-color:var(--risk)">Delete role</button></div>`,()=>{ S.roles=S.roles.filter(x=>x.name!==d.rdel); save(); toast('Role deleted'); go('#/roles'); }); }
+ else if(d.rdup){ const r=S.roles.find(x=>x.name===d.rdup); let n=r.name+' copy',i=2; while(S.roles.some(x=>x.name===n)) n=r.name+' copy '+i++; S.roles.push({name:n,desc:r.desc||'',perms:[...(r.locked?PERMS.map(p=>p[0]):r.perms)]}); save(); toast('Role duplicated'); go('#/roles/'+encodeURIComponent(n)); }
+ else if(d.ctxclear){ const k=d.ctxclear; delete CHAT_CTX[k]; (CHATS[k]||(CHATS[k]=[])).length&&CHATS[k].push({sys:'Back to general questions'}); history.replaceState(null,'',location.hash.replace(/[?&]ctx=[^&]*/,'').replace(/\?$/,'')); render(); }
+ else if(t.id==='meBtn'){ $('#meMenu').classList.toggle('hidden'); }
+ else if(d.switch!==undefined||d.logout!==undefined){ S.me=null; save(); location.hash='#/login'; render(); }
+ else if(t.id==='menuBtn'){ $('#side').classList.toggle('on'); }
+ else if(d.ask){ const c=t.closest('.chat'); sendChat(d.chat,d.ask,c.dataset.agent||null); }
+ else if(d.mention){ const ta=t.closest('form').querySelector('textarea'); ta.value=(ta.value.replace(/\s*$/,'')+' @'+d.mention+' ').trimStart(); ta.focus(); ta.dispatchEvent(new Event('input',{bubbles:true})); }
+ else if(d.approve||d.skip){ const k=d.approve||d.skip; const m=[...CHATS[k]].reverse().find(x=>x.act&&!x.done); if(m){ m.done=d.approve?`Approved by ${me().name} · agents are on it`:'Skipped'; paintChat(k); if(d.approve){ toast('Approved. Teammates are following up'); const ag=(m.agents&&m.agents[0])||'barrier'; LIVE.unshift({a:ag,t:`${m.act} · approved by ${me().name}`,time:clockNow()}); ACTIVITY[ag].unshift([clockNow(),`${m.act} (approved by ${me().name})`]); } } }
+ else if(d.accept||d.decline){ const id=d.accept||d.decline; const x=S.approvals.find(a=>a.id===id); S.approvals=S.approvals.filter(a=>a.id!==id); if(x&&x.bid){ const b=bById(x.bid); if(b){ if(d.accept){ bEvent(b,'approve',`Escalation to ${b.escTo||'leadership'} approved`); } else { b.status='open'; bEvent(b,'decline','Escalation declined'); } } } save(); render(); toast(d.accept?`Approved. ${A[x.a].nick} is on it`:'Declined'); }
+ else if(d.utoggle){ const u=S.users.find(x=>x.id===d.utoggle); u.active=!u.active; if(u.active&&u.last==='Invited') u.last='Never'; save(); render(); toast(`${u.name} ${u.active?'activated':'deactivated'}`); }
+ else if(d.invite!==undefined){ modal(`<h3>Invite user</h3><div class="field"><label>Full name</label><input class="inp" name="n" required></div><div class="field"><label>Work email</label><input class="inp" name="e" type="email" required></div><div class="field"><label>Role</label><select class="inp" name="r">${S.roles.map(r=>`<option>${r.name}</option>`).join('')}</select></div><div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark">Send invite</button></div>`,
+   f=>{ S.users.push({id:'u'+Date.now(),name:f.get('n'),email:f.get('e'),role:f.get('r'),active:true,last:'Never'}); save(); render(); toast('Invite sent'); }); }
+ else if(d.addrole!==undefined){ modal(`<h3>New role</h3><div class="field"><label>Role name</label><input class="inp" name="n" required placeholder="e.g. Charge Nurse"></div><div class="field"><label>Start from</label><select class="inp" name="c">${S.roles.map(r=>`<option>${r.name}</option>`).join('')}</select></div><div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn dark">Create role</button></div>`,
+   f=>{ const n=f.get('n').trim(); if(S.roles.some(r=>r.name.toLowerCase()===n.toLowerCase())){ toast('That role already exists'); return false; } const base=S.roles.find(r=>r.name===f.get('c')); S.roles.push({name:n,desc:'',perms:base.perms.filter(p=>!['users','roles','settings'].includes(p)||!base.locked)}); save(); toast('Role created. Set its permissions below'); go('#/roles/'+encodeURIComponent(n)); }); }
+ else if(d.savesettings!==undefined){ S.settings.hospital=$('#sHosp').value.trim()||S.settings.hospital; S.settings.timezone=$('#sTz').value; save(); toast('Configuration saved'); }
+});
+document.addEventListener('change',e=>{
+ const d=e.target.dataset;
+ if(d.bsel){ e.target.checked?BSEL.add(d.bsel):BSEL.delete(d.bsel); $('#bulk').classList.toggle('hidden',!BSEL.size); $('#bcount').textContent=BSEL.size; return; }
+ if(d.bfilter){ const q=new URLSearchParams((location.hash.split('?')[1])||''); q.set(d.bfilter,e.target.value); q.delete('p'); if((d.bfilter==='cat'&&e.target.value==='All')||(d.bfilter==='sort'&&e.target.value==='wait')) q.delete(d.bfilter); go('#/barriers'+(q.toString()?'?'+q:'')); return; }
+ if(d.bulkassign!==undefined&&e.target.value){ const u=S.users.find(x=>x.id===e.target.value); [...BSEL].forEach(id=>{ const b=bById(id); if(b){ b.assignee=u.id; bEvent(b,'assign',`Assigned to ${u.name}`); } }); toast(`${BSEL.size} assigned to ${u.name}`); BSEL.clear(); save(); render(); return; }
+ if(d.bsev){ const b=bById(d.bsev); b.sev=e.target.value; bEvent(b,'sev',`Severity set to ${b.sev}`); save(); toast('Severity updated'); render(); return; }
+ if(d.bagent){ const b=bById(d.bagent); const old=b.a; b.a=e.target.value; bEvent(b,'reassign',`Handed from ${A[old].nick} to ${A[b.a].nick}`,b.a); save(); toast(`${A[b.a].nick} is now working on it`); render(); return; }
+ if(d.bassign!==undefined){ const b=bById(d.bassign); const u=S.users.find(x=>x.id===e.target.value); b.assignee=u?u.id:null; bEvent(b,'assign',u?`Assigned to ${u.name}`:'Unassigned'); save(); toast(u?`Assigned to ${u.name}`:'Unassigned'); render(); return; }
+ if(d.urole){ const u=S.users.find(x=>x.id===d.urole); u.role=e.target.value; save(); toast(`${u.name} is now ${u.role}`); render(); }
+ else if(d.ragent){ const [n,id]=d.ragent.split('|'); const r=S.roles.find(x=>x.name===n); if(!r||r.locked) return; const cur=r.agents||AGENTS.map(a=>a.id); r.agents=e.target.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id); save(); toast(`${A[id].nick} ${e.target.checked?'enabled':'disabled'} for ${n}`); ROLE_TAB='agents'; const y=window.scrollY; render(); window.scrollTo(0,y); }
+ else if(d.rperm){ ROLE_TAB='perm'; const [n,k]=d.rperm.split('|'); const r=S.roles.find(x=>x.name===n); if(!r||r.locked) return; r.perms=e.target.checked?[...new Set([...r.perms,k])]:r.perms.filter(p=>p!==k); save(); toast(`${r.name}: ${(PERMS.find(p=>p[0]===k)||[k,k])[1]} ${e.target.checked?'on':'off'}`); const y=window.scrollY; render(); window.scrollTo(0,y); }
+ else if(d.amode){ S.settings.agents[d.amode].mode=e.target.value; save(); toast(`${A[d.amode].nick}: ${e.target.value}`); }
+ else if(d.aon){ S.settings.agents[d.aon].on=e.target.checked; save(); toast(`${A[d.aon].nick} ${e.target.checked?'resumed':'paused'}`); }
+ else if(d.set){ const [g,...k]=d.set.split('.'); S.settings[g][k.join('.')]=e.target.checked; save(); toast('Saved'); if(g==='ints') render(); }
+});
+/* Search palette */
+function openPalette(){
+ if($('.pal-bg')) return;
+ const pages=NAV.filter(n=>!n.g&&can(n.p)&&n.r!=='teammates').map(n=>({g:'Pages',l:n.l,s:'',h:'#/'+n.r,i:`<span class="av sm">${ic(n.i,'width="12" height="12"')}</span>`}))
+  .concat(STAGES.map((s,i)=>({g:'Pages',l:s,s:'Stage '+(i+1),h:'#/stage/'+STAGE_SLUG[i],i:`<span class="av sm">${i+1}</span>`})));
+ const all=[...pages,
+  ...(can('patients')?PATIENTS.map(p=>({g:'Patients',l:p.name,s:`${p.bed} · ${p.dx}`,h:'#/patients/'+p.id,i:pav(p,'sm')})):[]),
+  ...(can('teammates')?myAgents().map(a=>({g:'AI teammates',l:a.nick,s:a.role,h:'#/teammates/'+a.id,i:aav(a,'sm')})):[]),
+  ...(can('orchestrate')?[{g:'Ask Ares',l:'Ask Ares…',s:'Send your search as a question',h:'ask',i:`<span class="av sm" style="background:var(--brand);color:#fff">${ic('spark','width="12" height="12"')}</span>`}]:[])];
+ const bg=document.createElement('div'); bg.className='pal-bg';
+ bg.innerHTML=`<div class="pal" role="dialog" aria-label="Search"><div class="pal-in">${ic('search','width="18" height="18" style="color:#A5A8AE"')}<input placeholder="Search patients, teammates, pages…" aria-label="Search"><kbd>Esc</kbd></div><div class="pal-list"></div><div class="pal-f"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div>`;
+ document.body.appendChild(bg);
+ const inp=bg.querySelector('input'), list=bg.querySelector('.pal-list'); let sel=0, shown=[];
+ const draw=()=>{ const v=inp.value.trim().toLowerCase();
+  shown=all.filter(x=>x.h==='ask'?v:(!v||(x.l+' '+x.s).toLowerCase().includes(v))).slice(0,14);
+  if(sel>=shown.length) sel=0; let g='';
+  list.innerHTML=shown.map((x,i)=>{const hd=x.g!==g?`<div class="pal-g">${x.g}</div>`:''; g=x.g; return hd+`<div class="pal-i ${i===sel?'on':''}" data-i="${i}">${x.i}<div style="flex:1;min-width:0"><div>${x.h==='ask'?'Ask Ares: “'+esc(inp.value)+'”':x.l}</div>${x.s?`<div class="xs muted">${esc(x.s)}</div>`:''}</div>${i===sel?ic('arrow','width="14" height="14" style="color:#A5A8AE"'):''}</div>`;}).join('')||'<div class="empty">No results</div>'; };
+ const pick=i=>{ const x=shown[i]; if(!x) return; const v=inp.value; bg.remove(); if(x.h==='ask') runAsk(v); else go(x.h); };
+ inp.oninput=()=>{sel=0;draw();};
+ inp.onkeydown=e=>{ if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,shown.length-1);draw();} else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);draw();} else if(e.key==='Enter'){e.preventDefault();pick(sel);} else if(e.key==='Escape'){bg.remove();} };
+ list.onclick=e=>{ const it=e.target.closest('.pal-i'); if(it) pick(+it.dataset.i); };
+ list.onmousemove=e=>{ const it=e.target.closest('.pal-i'); if(it&&+it.dataset.i!==sel){ sel=+it.dataset.i; draw(); } };
+ bg.onclick=e=>{ if(e.target===bg) bg.remove(); };
+ draw(); inp.focus();
+}
+function runAsk(v){ if(location.hash.startsWith('#/orchestrate')) sendChat('main',v); else go('#/orchestrate?q='+encodeURIComponent(v)); }
+
+/* Chart tooltips */
+const tipEl=document.createElement('div'); tipEl.className='tip'; document.body.appendChild(tipEl);
+document.addEventListener('mousemove',e=>{ const t=e.target.closest&&e.target.closest('[data-tip]'); if(t){ tipEl.textContent=t.getAttribute('data-tip'); tipEl.style.left=(e.clientX+12)+'px'; tipEl.style.top=(e.clientY-34)+'px'; tipEl.classList.add('on'); } else tipEl.classList.remove('on'); });
+
+/* Live feed and clock */
+setInterval(()=>{
+ const c=$('#clock'); if(c) c.textContent=clockNow();
+},15000);
+setInterval(()=>{
+ if(!me()) return;
+ const e=POOL[poolI++%POOL.length]; const item={a:e[0],t:e[1],href:e[2],time:clockNow()};
+ LIVE.unshift(item); ACTIVITY[e[0]].unshift([item.time,item.t]); ACTIVITY[e[0]].length=Math.min(ACTIVITY[e[0]].length,6);
+ const f=$('#liveFeed'); if(f){ f.insertAdjacentHTML('afterbegin',feedItem(item,true)); while(f.children.length>4) f.lastElementChild.remove(); }
+},8000);
+
+document.addEventListener('input',e=>{
+ if(e.target.id==='bsearch'){ const v=e.target.value.trim().toLowerCase(); let n=0; document.querySelectorAll('#blist [data-s]').forEach(r=>{ const ok=v?r.dataset.s.includes(v):r.dataset.onpage==='1'; r.hidden=!ok; if(ok) n++; }); $('#bnone').classList.toggle('hidden',n>0||!v); const pgr=document.querySelector('.pager'); if(pgr) pgr.hidden=!!v; }
+ if(e.target.id==='psearch'){ const v=e.target.value.trim().toLowerCase(); let n=0; document.querySelectorAll('#ptbody tr[data-s]').forEach(tr=>{ const ok=v?tr.dataset.s.includes(v):tr.dataset.onpage==='1'; tr.hidden=!ok; if(ok) n++; }); $('#pnone').classList.toggle('hidden',n>0); const pgr=document.querySelector('.pager'); if(pgr) pgr.hidden=!!v; }
+ if(e.target.matches('.composer textarea')){ const ta=e.target; ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,160)+'px'; ta.closest('form').querySelector('.send').disabled=!ta.value.trim(); }
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('.composer textarea')&&e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); e.target.closest('form').requestSubmit(); }
+ if(e.key==='Escape'){ document.querySelector('.modal-bg')?.remove(); $('#notif')?.classList.add('hidden'); }
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&me()){ e.preventDefault(); openPalette(); }
+});
+document.addEventListener('submit',e=>{
+ if(e.target.dataset.bnote){ e.preventDefault(); const b=bById(e.target.dataset.bnote); const v=e.target.querySelector('textarea').value.trim(); if(!v) return; bEvent(b,'note',v); save(); toast('Note added'); render(); return; }
+ const f=e.target; if(!f.dataset.form) return; e.preventDefault();
+ const ta=f.querySelector('textarea'); const c=f.closest('.chat');
+ sendChat(f.dataset.form,ta.value,c.dataset.agent||null); ta.value=''; ta.style.height='auto';
+ const nf=document.querySelector(`[data-form="${f.dataset.form}"] textarea`); nf?.focus();
+});
+
+render();
+</script>
+</body>
+</html>
